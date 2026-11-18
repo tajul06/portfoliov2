@@ -13,7 +13,7 @@ jobs:
     steps:
       - name: Send keep-alive HTTP heartbeat
         run: |
-          TARGET="${{ secrets.APP_URL || 'https://tajulislam.dev' }}/api/keep-alive"
+          TARGET="${{ secrets.APP_URL || 'https://tajulislam.me' }}/api/keep-alive"
           echo "Sending keep-alive ping to: $TARGET"
           
           if [ -n "${{ secrets.CRON_SECRET }}" ]; then
