@@ -35,7 +35,7 @@ export default function Footer({ name = SITE_NAME, hasExperience = true }: Foote
 
           {/* Column 2: Navigation */}
           <div className="space-y-2">
-            <h4 className="text-xs font-medium uppercase tracking-widest text-muted-foreground mb-4">Navigate</h4>
+            <h2 className="text-xs font-medium uppercase tracking-widest text-muted-foreground mb-4">Navigate</h2>
             <ul className="space-y-2">
               <li>
                 <Link
@@ -92,7 +92,7 @@ export default function Footer({ name = SITE_NAME, hasExperience = true }: Foote
 
           {/* Column 3: Beyond Code */}
           <div className="space-y-2">
-            <h4 className="text-xs font-medium uppercase tracking-widest text-muted-foreground mb-4">Beyond Code</h4>
+            <h2 className="text-xs font-medium uppercase tracking-widest text-muted-foreground mb-4">Beyond Code</h2>
             <ul className="space-y-2">
               <li>
                 <Link
@@ -147,7 +147,7 @@ export default function Footer({ name = SITE_NAME, hasExperience = true }: Foote
 
           {/* Column 4: Connect */}
           <div className="space-y-4">
-            <h4 className="text-xs font-medium uppercase tracking-widest text-muted-foreground mb-4">Connect</h4>
+            <h2 className="text-xs font-medium uppercase tracking-widest text-muted-foreground mb-4">Connect</h2>
             <ul className="space-y-3">
               <li className="flex items-center gap-3">
                 <Link

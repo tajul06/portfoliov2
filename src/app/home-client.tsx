@@ -233,7 +233,7 @@ export function HomeClient({
                       src={profile.photoUrl}
                       alt={profile.name || "Md. Tajul Islam"}
                       fill
-                      unoptimized
+                      sizes="(max-width: 640px) 340px, 400px"
                       className="object-contain object-bottom scale-110 origin-bottom px-2 pt-2 drop-shadow-[0_12px_28px_rgba(0,0,0,0.65)]"
                       priority
                     />

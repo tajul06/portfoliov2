@@ -50,6 +50,34 @@ export default function AIChatAssistant() {
     };
   }, []);
 
+  // Defer loading the 3D mascot runtime until user interaction or idle
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    if (document.querySelector('script[src="/mascots/exode-mascot.js"]')) return;
+
+    let loaded = false;
+    const loadMascotScript = () => {
+      if (loaded) return;
+      loaded = true;
+      const script = document.createElement("script");
+      script.src = "/mascots/exode-mascot.js";
+      script.async = true;
+      document.body.appendChild(script);
+      cleanup();
+    };
+
+    const events: (keyof WindowEventMap)[] = ["pointerdown", "scroll", "keydown", "touchstart"];
+    const cleanup = () => {
+      events.forEach((evt) => window.removeEventListener(evt, loadMascotScript));
+      clearTimeout(timer);
+    };
+
+    events.forEach((evt) => window.addEventListener(evt, loadMascotScript, { once: true, passive: true }));
+    const timer = setTimeout(loadMascotScript, 3500);
+
+    return cleanup;
+  }, []);
+
   // Trigger mascot expression safely
   const playDuck = useCallback((expression: string) => {
     if (typeof window === "undefined") return;
@@ -282,7 +310,7 @@ export default function AIChatAssistant() {
                 setIsOpen(true);
               }
             }}
-            aria-label="Open AI Duck Assistant"
+            aria-label="Ask Waddle — Open AI Duck Assistant"
           >
             {/* Interactive Speech Bubble Prompt */}
             <div className="mb-1 whitespace-nowrap px-3 py-1 rounded-full bg-card/95 border border-border text-[11px] font-semibold text-foreground shadow-lg flex items-center gap-1.5 transition-all duration-200 group-hover:border-accent/50 group-hover:shadow-accent/20">
