@@ -150,16 +150,13 @@ export default function Footer({ name = SITE_NAME, hasExperience = true }: Foote
             <h4 className="text-xs font-medium uppercase tracking-widest text-muted-foreground mb-4">Connect</h4>
             <ul className="space-y-3">
               <li className="flex items-center gap-3">
-                <Mail className="w-4 h-4 text-accent shrink-0" />
-                <div className="flex flex-col">
-                  <Link
-                    href="/contact"
-                    className="text-sm font-medium text-foreground hover:text-accent transition-colors"
-                  >
-                    Send a Message
-                  </Link>
-                  <span className="text-xs text-muted-foreground">Spam-protected form</span>
-                </div>
+                <Link
+                  href="/contact"
+                  className="text-sm font-medium text-foreground hover:text-accent transition-colors flex items-center gap-3"
+                >
+                  <Mail className="w-4 h-4 text-accent shrink-0" />
+                  Send a Message
+                </Link>
               </li>
               <li className="flex items-center gap-3">
                 <a
