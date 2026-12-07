@@ -8,17 +8,21 @@ import { Reveal } from "@/components/reveal";
 import { SITE_NAME } from "@/lib/constants";
 import { ArrowLeft } from "lucide-react";
 
+export const revalidate = 3600;
+
 export default async function ArticlePage({
   params,
 }: {
   params: { slug: string };
 }) {
-  const profile = await prisma.profile.findFirst().catch(() => null);
-  const article = await prisma.article
-    .findUnique({
-      where: { slug: params.slug },
-    })
-    .catch(() => null);
+  const [profile, article] = await Promise.all([
+    prisma.profile.findFirst({ select: { name: true } }).catch(() => null),
+    prisma.article
+      .findUnique({
+        where: { slug: params.slug },
+      })
+      .catch(() => null),
+  ]);
 
   if (!article || !article.published) {
     notFound();

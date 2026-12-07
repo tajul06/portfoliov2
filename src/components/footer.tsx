@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { SITE_NAME, SITE_GITHUB, SITE_LINKEDIN, SITE_LOCATION } from "@/lib/constants";
 import { Mail, Github, Linkedin } from "lucide-react";
+import { BackToTopButton } from "@/components/back-to-top-button";
 
 interface FooterProps {
   name?: string;
@@ -191,13 +192,7 @@ export default function Footer({ name = SITE_NAME, hasExperience = true }: Foote
           <p className="text-sm text-muted-foreground">
             © {currentYear} {name}. All rights reserved.
           </p>
-          <a
-            href="#top"
-            className="text-sm text-muted-foreground hover:text-accent transition-colors flex items-center gap-2"
-            aria-label="Back to top"
-          >
-            Back to top ↑
-          </a>
+          <BackToTopButton />
         </div>
       </div>
     </footer>

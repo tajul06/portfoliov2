@@ -301,7 +301,7 @@ export default function AIChatAssistant() {
             whileHover={{ scale: 1.08, y: -4 }}
             whileTap={{ scale: 0.95 }}
             transition={{ type: "spring", stiffness: 350, damping: 25 }}
-            className="fixed bottom-3 right-3 sm:bottom-5 sm:right-5 z-50 flex flex-col items-center cursor-pointer select-none group"
+            className="fixed bottom-3 right-3 sm:bottom-5 sm:right-5 z-50 flex flex-col items-center cursor-pointer select-none group origin-bottom-right scale-90 sm:scale-100"
             role="button"
             tabIndex={0}
             onKeyDown={(e) => {

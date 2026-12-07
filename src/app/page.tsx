@@ -25,6 +25,16 @@ export default async function Home() {
         where: { visible: true },
         orderBy: { sortOrder: "asc" },
         take: 3,
+        select: {
+          id: true,
+          name: true,
+          description: true,
+          architecture: true,
+          link: true,
+          repoUrl: true,
+          tags: true,
+          imageUrl: true,
+        },
       })
       .catch(() => []),
     prisma.project
@@ -35,6 +45,7 @@ export default async function Home() {
     prisma.skill
       .findMany({
         orderBy: { sortOrder: "asc" },
+        select: { id: true, name: true },
       })
       .catch(() => []),
     prisma.experience
@@ -63,7 +74,7 @@ export default async function Home() {
   const hasExperience = experiences.length > 0 || education.length > 0;
 
   return (
-    <main className="min-h-screen bg-background flex flex-col justify-between">
+    <main className="min-h-screen bg-background flex flex-col justify-between overflow-x-clip">
       <div>
         <Navbar name={profile?.name || SITE_NAME} hasExperience={hasExperience} />
         <HomeClient

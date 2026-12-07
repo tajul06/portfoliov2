@@ -9,11 +9,21 @@ export const revalidate = 3600;
 
 export default async function ProjectsPage() {
   const [profile, projects] = await Promise.all([
-    prisma.profile.findFirst().catch(() => null),
+    prisma.profile.findFirst({ select: { name: true } }).catch(() => null),
     prisma.project
       .findMany({
         where: { visible: true },
         orderBy: { sortOrder: "asc" },
+        select: {
+          id: true,
+          name: true,
+          description: true,
+          tags: true,
+          repoUrl: true,
+          link: true,
+          imageUrl: true,
+          architecture: true,
+        },
       })
       .catch(() => []),
   ]);

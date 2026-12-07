@@ -295,7 +295,7 @@ export function HomeClient({
                 return (
                   <motion.div
                     key={project.id}
-                    className="md:col-span-2"
+                    className="md:col-span-2 min-w-0"
                     initial={{ opacity: 0, y: 20 }}
                     whileInView={{ opacity: 1, y: 0 }}
                     viewport={{ once: true, amount: 0.15 }}
@@ -313,6 +313,7 @@ export function HomeClient({
               return (
                 <motion.div
                   key={project.id}
+                  className="min-w-0"
                   initial={{ opacity: 0, y: 20 }}
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true, amount: 0.2 }}

@@ -51,10 +51,10 @@ export function FlagshipAiSenseiCard({ project }: { project: FlagshipProject }) 
   const stages = parseArchitectureStages(project.architecture);
 
   return (
-    <div className="group p-7 md:p-8 rounded-2xl border border-border/80 bg-card hover:border-accent/60 hover:shadow-xl transition-all duration-300">
-      <div className="grid lg:grid-cols-12 gap-8 items-center">
+    <div className="group min-w-0 p-5 sm:p-7 md:p-8 rounded-2xl border border-border/80 bg-card hover:border-accent/60 hover:shadow-xl transition-all duration-300">
+      <div className="grid lg:grid-cols-12 gap-8 items-center min-w-0">
         {/* Left: Flagship Narrative, Benchmarks, Tags & Links */}
-        <div className="lg:col-span-6 flex flex-col justify-between h-full">
+        <div className="lg:col-span-6 flex flex-col justify-between h-full min-w-0">
           <div>
             <div className="mb-3">
               <span className="text-[11px] font-mono px-2.5 py-0.5 rounded-full bg-secondary border border-border/70 text-muted-foreground">
@@ -74,13 +74,13 @@ export function FlagshipAiSenseiCard({ project }: { project: FlagshipProject }) 
             </p>
 
             {/* Concrete Retrieval & Latency Benchmarks */}
-            <div className="grid grid-cols-3 gap-2.5 mb-5">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 mb-5">
               {BENCHMARKS.map((metric) => (
                 <div
                   key={metric.label}
-                  className="rounded-xl border border-border/70 bg-background/60 px-3 py-2.5"
+                  className="min-w-0 rounded-xl border border-border/70 bg-background/60 p-2.5 sm:px-3 sm:py-2.5"
                 >
-                  <div className="text-base md:text-lg font-extrabold text-foreground font-mono">
+                  <div className="text-lg sm:text-base md:text-lg font-extrabold text-foreground font-mono">
                     {metric.value}
                   </div>
                   <div className="text-[11px] font-semibold text-foreground/90">
@@ -142,8 +142,8 @@ export function FlagshipAiSenseiCard({ project }: { project: FlagshipProject }) 
         </div>
 
         {/* Right: Switchable Architecture Diagram & UI Preview */}
-        <div className="lg:col-span-6">
-          <div className="rounded-xl border border-border/70 bg-background/70 p-4 sm:p-5">
+        <div className="lg:col-span-6 min-w-0">
+          <div className="min-w-0 rounded-xl border border-border/70 bg-background/70 p-4 sm:p-5">
             {/* Switcher Header */}
             <div className="flex items-center justify-between gap-2 mb-4 pb-3 border-b border-border/60">
               <div className="inline-flex rounded-lg bg-secondary/80 p-0.5 border border-border/60">
@@ -179,23 +179,23 @@ export function FlagshipAiSenseiCard({ project }: { project: FlagshipProject }) 
             </div>
 
             {activeTab === "architecture" ? (
-              <div className="space-y-3">
+              <div className="space-y-3 min-w-0">
                 {stages ? (
-                  <div className="relative pl-5 space-y-2.5 border-l border-border/80 ml-2">
+                  <div className="relative pl-5 space-y-2.5 border-l border-border/80 ml-2 min-w-0">
                     {stages.map((stage, stageIdx) => {
                       const cleanTitle = stage.title.replace(/^\d+\.\s*/, "");
                       const summaryItem = stage.items?.[0] ?? "";
                       return (
-                        <div key={stage.title} className="relative">
+                        <div key={stage.title} className="relative min-w-0">
                           <span className="absolute -left-[25px] top-1 w-4 h-4 rounded-full bg-card border border-accent/70 text-[10px] font-mono font-bold text-accent flex items-center justify-center">
                             {stageIdx + 1}
                           </span>
-                          <div className="rounded-lg border border-border/60 bg-card/80 px-3 py-2">
-                            <div className="text-xs font-semibold text-foreground">
+                          <div className="min-w-0 rounded-lg border border-border/60 bg-card/80 px-3 py-2">
+                            <div className="text-xs font-semibold text-foreground break-words">
                               {cleanTitle}
                             </div>
                             {summaryItem && (
-                              <div className="text-[11px] text-muted-foreground truncate mt-0.5">
+                              <div className="text-[11px] text-muted-foreground break-words mt-0.5">
                                 {summaryItem}
                               </div>
                             )}
@@ -205,17 +205,17 @@ export function FlagshipAiSenseiCard({ project }: { project: FlagshipProject }) 
                     })}
                   </div>
                 ) : (
-                  <div className="text-xs text-muted-foreground py-6 text-center">
+                  <div className="text-xs text-muted-foreground py-6 text-center break-words">
                     React 19 (Vercel) → FastAPI + LangGraph (Azure) → Pinecone + Jina → Gemini
                   </div>
                 )}
 
-                <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-border/50 text-[10px] font-mono text-muted-foreground">
-                  <span className="inline-flex items-center gap-1">
-                    <Cpu className="w-3 h-3 text-accent" />
-                    LangGraph recursion_limit=10
+                <div className="min-w-0 flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-border/50 text-[10px] font-mono text-muted-foreground">
+                  <span className="inline-flex items-center gap-1 min-w-0 break-words">
+                    <Cpu className="w-3 h-3 text-accent shrink-0" />
+                    <span>LangGraph recursion_limit=10</span>
                   </span>
-                  <span>Guest Demo: 5 req/hr · SymPy Math</span>
+                  <span className="break-words">Guest Demo: 5 req/hr · SymPy Math</span>
                 </div>
               </div>
             ) : (

@@ -55,7 +55,7 @@ export default function Navbar({ name = SITE_NAME, hasExperience = true }: Navba
   };
 
   return (
-    <header id="top" className="sticky top-0 z-40 bg-background/85 backdrop-blur-md border-b border-border/70 transition-colors">
+    <header className="sticky top-0 z-40 bg-background/85 backdrop-blur-md border-b border-border/70 transition-colors">
       <div className="container mx-auto px-6 py-4 flex items-center justify-between max-w-6xl">
         {/* Brand / Name */}
         <Link
