@@ -2,20 +2,28 @@
 
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/db";
+import { requireAdminAction } from "@/lib/auth";
+import { sanitizeHttpUrl } from "@/lib/validation";
 
 export async function updateProfile(formData: FormData) {
-  const name = formData.get("name") as string;
-  const headline = formData.get("headline") as string;
-  const bio = formData.get("bio") as string;
-  const email = formData.get("email") as string;
-  const photoUrl = (formData.get("photoUrl") as string) || null;
-  const githubUrl = (formData.get("githubUrl") as string) || null;
-  const linkedinUrl = (formData.get("linkedinUrl") as string) || null;
-  const discordUrl = (formData.get("discordUrl") as string) || null;
-  const facebookUrl = (formData.get("facebookUrl") as string) || null;
-  const resumeUrl = (formData.get("resumeUrl") as string) || null;
-  const location = (formData.get("location") as string) || null;
-  const phone = (formData.get("phone") as string) || null;
+  await requireAdminAction();
+
+  const name = (formData.get("name") as string)?.trim();
+  const headline = (formData.get("headline") as string)?.trim();
+  const bio = (formData.get("bio") as string)?.trim();
+  const email = (formData.get("email") as string)?.trim();
+  const photoUrl = sanitizeHttpUrl(formData.get("photoUrl"));
+  const githubUrl = sanitizeHttpUrl(formData.get("githubUrl"), false);
+  const linkedinUrl = sanitizeHttpUrl(formData.get("linkedinUrl"), false);
+  const discordUrl = sanitizeHttpUrl(formData.get("discordUrl"), false);
+  const facebookUrl = sanitizeHttpUrl(formData.get("facebookUrl"), false);
+  const resumeUrl = sanitizeHttpUrl(formData.get("resumeUrl"));
+  const location = (formData.get("location") as string)?.trim() || null;
+  const phone = (formData.get("phone") as string)?.trim() || null;
+
+  if (!name || !headline || !bio || !email) {
+    throw new Error("Name, headline, bio, and email are required");
+  }
 
   const existingProfile = await prisma.profile.findFirst();
 
@@ -58,6 +66,16 @@ export async function updateProfile(formData: FormData) {
 
   revalidatePath("/");
   revalidatePath("/contact");
+  revalidatePath("/resume");
+  revalidatePath("/projects");
+  revalidatePath("/experience");
+  revalidatePath("/skills");
+  revalidatePath("/beyond");
+  revalidatePath("/anime");
+  revalidatePath("/books");
+  revalidatePath("/hobbies");
+  revalidatePath("/notebook");
+  revalidatePath("/photos");
   revalidatePath("/haunted");
   revalidatePath("/haunted/profile");
 }

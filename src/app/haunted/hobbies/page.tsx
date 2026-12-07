@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { prisma } from "@/lib/db";
 import { HobbiesClient } from "./hobbies-client";
 
@@ -13,5 +14,9 @@ export default async function AdminHobbiesPage() {
     sortOrder: h.sortOrder,
   }));
 
-  return <HobbiesClient initialHobbies={initialHobbies} />;
+  return (
+    <Suspense fallback={<div className="p-6 text-muted-foreground">Loading hobbies...</div>}>
+      <HobbiesClient initialHobbies={initialHobbies} />
+    </Suspense>
+  );
 }

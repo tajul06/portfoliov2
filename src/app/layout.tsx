@@ -4,6 +4,7 @@ import Script from "next/script";
 import { Plus_Jakarta_Sans, JetBrains_Mono } from "next/font/google";
 import { ThemeProvider } from "@/components/theme-provider";
 import { SpeedInsights } from "@vercel/speed-insights/next";
+import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
 
 const plusJakartaSans = Plus_Jakarta_Sans({
@@ -27,7 +28,7 @@ const AIChatAssistant = dynamic(() => import("@/components/ai-chat-assistant"), 
 
 export const metadata: Metadata = {
   title: "Md Tajul Islam | Portfolio",
-  description: "Software developer specializing in ML/AI, web systems, Flask apps, and RAG systems",
+  description: "Software & AI developer building RAG pipelines, FastAPI/React systems, and local voice & vision models",
 };
 
 export default function RootLayout({
@@ -41,15 +42,14 @@ export default function RootLayout({
       suppressHydrationWarning
       className={`${plusJakartaSans.variable} ${jetbrainsMono.variable}`}
     >
-      <head>
-        <Script src="/mascots/exode-mascot.js" strategy="lazyOnload" />
-      </head>
       <body className="font-body antialiased selection:bg-accent selection:text-accent-foreground">
         <ThemeProvider attribute="class" defaultTheme="dark" enableSystem>
           {children}
           <AIChatAssistant />
         </ThemeProvider>
         <SpeedInsights />
+        <Analytics />
+        <Script src="/mascots/exode-mascot.js" strategy="lazyOnload" />
       </body>
     </html>
   );

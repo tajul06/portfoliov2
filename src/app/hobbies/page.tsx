@@ -6,13 +6,17 @@ import { Reveal } from "@/components/reveal";
 import { SITE_NAME } from "@/lib/constants";
 import { ArrowLeft } from "lucide-react";
 
+export const revalidate = 3600;
+
 export default async function HobbiesPage() {
-  const profile = await prisma.profile.findFirst().catch(() => null);
-  const hobbies = await prisma.hobby
-    .findMany({
-      orderBy: { sortOrder: "asc" },
-    })
-    .catch(() => []);
+  const [profile, hobbies] = await Promise.all([
+    prisma.profile.findFirst().catch(() => null),
+    prisma.hobby
+      .findMany({
+        orderBy: { sortOrder: "asc" },
+      })
+      .catch(() => []),
+  ]);
 
   return (
     <main className="min-h-screen bg-background flex flex-col justify-between">

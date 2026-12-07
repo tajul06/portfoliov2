@@ -6,31 +6,32 @@ node_modules/
 .pnp.js
 
 # ==========================================
-# Next.js Build & Outputs
+# Next.js, Vercel & Build Outputs
 # ==========================================
 /.next/
 /out/
 /build
 /dist
+.vercel
+.turbo
 
 # ==========================================
 # Environment Variables & Secrets
 # ==========================================
 .env
-.env*.local
-.env.local
-.env.development.local
-.env.test.local
-.env.production.local
+.env.*
+!.env.example
 *.pem
 *.key
 
 # ==========================================
-# TypeScript & Build Caches
+# TypeScript, Lint & Build Caches
 # ==========================================
 tsconfig.tsbuildinfo
 next-env.d.ts
 *.tsbuildinfo
+.eslintcache
+.stylelintcache
 
 # ==========================================
 # Logs & Debugging
@@ -44,10 +45,16 @@ pnpm-debug.log*
 lerna-debug.log*
 
 # ==========================================
-# Testing & Coverage
+# Testing, Coverage & Local Databases
 # ==========================================
 coverage/
 .nyc_output/
+playwright-report/
+test-results/
+*.db
+*.db-journal
+*.sqlite
+*.sqlite3
 
 # ==========================================
 # OS & System Files

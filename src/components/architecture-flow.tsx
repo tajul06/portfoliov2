@@ -57,36 +57,30 @@ export function ArchitectureFlow({ architecture }: ArchitectureFlowProps) {
           <h2 className="text-2xl font-light">Architecture & Technical Approach</h2>
         </div>
 
-        {/* Stages: stacked on mobile, horizontal row with arrows on desktop */}
-        <div className="flex flex-col md:flex-row items-stretch gap-4">
+        {/* Stages: responsive 2x2 grid */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {stages.map((stage, i) => (
-            <React.Fragment key={i}>
-              <div className="flex-1 min-w-[180px] rounded-2xl border border-border bg-card p-5 space-y-3">
-                <h3 className="text-sm font-semibold text-foreground">
-                  {stage.title}
-                </h3>
-                <ul className="space-y-1.5">
-                  {stage.items.map((item, j) => (
-                    <li
-                      key={j}
-                      className="text-sm text-muted-foreground leading-relaxed flex gap-2"
-                    >
-                      <span className="text-muted-foreground/60 mt-1.5 flex-shrink-0">
-                        •
-                      </span>
-                      <span>{item}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-
-              {i < stages.length - 1 && (
-                <div className="flex items-center justify-center text-muted-foreground flex-shrink-0 w-6">
-                  <span className="hidden md:block">→</span>
-                  <span className="block md:hidden">↓</span>
-                </div>
-              )}
-            </React.Fragment>
+            <div
+              key={i}
+              className="min-w-0 rounded-2xl border border-border bg-card p-5 space-y-3"
+            >
+              <h3 className="text-sm font-semibold text-foreground">
+                {stage.title}
+              </h3>
+              <ul className="space-y-1.5">
+                {stage.items.map((item, j) => (
+                  <li
+                    key={j}
+                    className="min-w-0 text-sm text-muted-foreground leading-relaxed flex gap-2"
+                  >
+                    <span className="text-muted-foreground/60 mt-1.5 flex-shrink-0">
+                      •
+                    </span>
+                    <span className="min-w-0 break-words">{item}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
           ))}
         </div>
 

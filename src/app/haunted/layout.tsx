@@ -1,51 +1,15 @@
 import Link from "next/link";
-import { createServerClient, type CookieOptions } from "@supabase/ssr";
-import { cookies } from "next/headers";
 import LoginForm from "./login-form";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { ShieldCheck, ExternalLink, LogOut } from "lucide-react";
-
-async function checkAuth() {
-  const cookieStore = cookies();
-
-  const supabase = createServerClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
-    {
-      cookies: {
-        get(name: string) {
-          return cookieStore.get(name)?.value;
-        },
-        set(name: string, value: string, options: CookieOptions) {
-          try {
-            cookieStore.set({ name, value, ...options });
-          } catch {}
-        },
-        remove(name: string, options: CookieOptions) {
-          try {
-            cookieStore.set({ name, value: "", ...options });
-          } catch {}
-        },
-      },
-    }
-  );
-
-  const { data: { user } } = await supabase.auth.getUser();
-  const allowedEmail = process.env.NEXT_PUBLIC_ADMIN_EMAIL || process.env.ADMIN_EMAIL;
-
-  if (!user || (allowedEmail && user.email?.toLowerCase() !== allowedEmail.toLowerCase())) {
-    return null;
-  }
-
-  return user;
-}
+import { getVerifiedAdminUser } from "@/lib/auth";
 
 export default async function HauntedLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  const user = await checkAuth();
+  const user = await getVerifiedAdminUser();
 
   if (!user) {
     return (
@@ -97,7 +61,7 @@ export default async function HauntedLayout({
                 <span>Live Site</span>
                 <ExternalLink className="w-3 h-3" />
               </Link>
-              <form action="/api/auth/sign-out">
+              <form action="/api/auth/sign-out" method="POST">
                 <button
                   type="submit"
                   className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground hover:text-red-500 px-3 py-1.5 rounded-lg hover:bg-red-500/10 transition-colors cursor-pointer"

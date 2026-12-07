@@ -6,9 +6,9 @@ interface VideoPlayerProps {
 }
 
 export function VideoPlayer({ url, title }: VideoPlayerProps) {
-  // Extract video ID for YouTube
+  // Extract video ID for YouTube (supports standard watch, youtu.be, embed, and shorts)
   const getYouTubeId = (url: string) => {
-    const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|&v=)([^#&?]*).*/;
+    const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|shorts\/|watch\?v=|&v=)([^#&?]*).*/;
     const match = url.match(regExp);
     return match && match[2].length === 11 ? match[2] : null;
   };
@@ -73,7 +73,16 @@ export function VideoPlayer({ url, title }: VideoPlayerProps) {
     );
   }
 
-  // Direct video file (mp4, webm)
+  // Direct video file (mp4, webm, ogg, mov)
+  const cleanPath = url.split("?")[0].toLowerCase();
+  const mimeType = cleanPath.endsWith(".webm")
+    ? "video/webm"
+    : cleanPath.endsWith(".ogg") || cleanPath.endsWith(".ogv")
+      ? "video/ogg"
+      : cleanPath.endsWith(".mov")
+        ? "video/quicktime"
+        : "video/mp4";
+
   return (
     <div className="border-2 border-primary bg-muted">
       <video
@@ -81,7 +90,7 @@ export function VideoPlayer({ url, title }: VideoPlayerProps) {
         controls
         title={title || "Demo Video"}
       >
-        <source src={url} type="video/mp4" />
+        <source src={url} type={mimeType} />
         Your browser does not support the video tag.
       </video>
     </div>

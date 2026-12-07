@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { SITE_NAME, SITE_EMAIL, SITE_GITHUB, SITE_LINKEDIN, SITE_LOCATION } from "@/lib/constants";
+import { SITE_NAME, SITE_GITHUB, SITE_LINKEDIN, SITE_LOCATION } from "@/lib/constants";
 import { Mail, Github, Linkedin } from "lucide-react";
 
 interface FooterProps {
@@ -7,7 +7,7 @@ interface FooterProps {
   hasExperience?: boolean;
 }
 
-export default function Footer({ name = SITE_NAME, hasExperience = false }: FooterProps) {
+export default function Footer({ name = SITE_NAME, hasExperience = true }: FooterProps) {
   const currentYear = new Date().getFullYear();
 
   return (
@@ -128,6 +128,14 @@ export default function Footer({ name = SITE_NAME, hasExperience = false }: Foot
               </li>
               <li>
                 <Link
+                  href="/books"
+                  className="text-sm text-muted-foreground hover:text-accent transition-colors"
+                >
+                  Reading List
+                </Link>
+              </li>
+              <li>
+                <Link
                   href="/photos"
                   className="text-sm text-muted-foreground hover:text-accent transition-colors"
                 >
@@ -144,13 +152,13 @@ export default function Footer({ name = SITE_NAME, hasExperience = false }: Foot
               <li className="flex items-center gap-3">
                 <Mail className="w-4 h-4 text-accent shrink-0" />
                 <div className="flex flex-col">
-                  <a
-                    href={`mailto:${SITE_EMAIL}`}
+                  <Link
+                    href="/contact"
                     className="text-sm font-medium text-foreground hover:text-accent transition-colors"
                   >
-                    Email
-                  </a>
-                  <span className="text-xs text-muted-foreground">{SITE_EMAIL}</span>
+                    Send a Message
+                  </Link>
+                  <span className="text-xs text-muted-foreground">Spam-protected form</span>
                 </div>
               </li>
               <li className="flex items-center gap-3">

@@ -1,6 +1,6 @@
 export const SITE_NAME = "Md Tajul Islam";
 export const SITE_DESCRIPTION =
-  "Software developer specializing in ML/AI, web systems, Flask apps, and RAG systems";
+  "Software & AI developer building RAG pipelines, FastAPI/React systems, and local voice & vision models";
 export const SITE_EMAIL = "md.tajul2000@gmail.com";
 export const SITE_GITHUB = "https://github.com/tajul06";
 export const SITE_LINKEDIN = "https://linkedin.com/in/tajul06";

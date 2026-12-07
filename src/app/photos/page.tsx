@@ -5,13 +5,17 @@ import Footer from "@/components/footer";
 import { SITE_NAME } from "@/lib/constants";
 import { ArrowLeft } from "lucide-react";
 
+export const revalidate = 3600;
+
 export default async function PhotosPage() {
-  const profile = await prisma.profile.findFirst().catch(() => null);
-  const photos = await prisma.photoAlbum
-    .findMany({
-      orderBy: { sortOrder: "asc" },
-    })
-    .catch(() => []);
+  const [profile, photos] = await Promise.all([
+    prisma.profile.findFirst().catch(() => null),
+    prisma.photoAlbum
+      .findMany({
+        orderBy: { sortOrder: "asc" },
+      })
+      .catch(() => []),
+  ]);
 
   return (
     <main className="min-h-screen bg-background flex flex-col justify-between">

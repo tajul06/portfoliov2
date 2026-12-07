@@ -19,7 +19,7 @@ export default async function AdminDashboard() {
     { label: "Hobbies", count: hobbiesCount, href: "/haunted/hobbies", color: "secondary" },
     { label: "Anime", count: animeCount, href: "/haunted/anime", color: "accent" },
     { label: "Books", count: booksCount, href: "/haunted/books", color: "primary" },
-    { label: "Saved CVs", count: cvsCount, href: "/haunted/cv-generator", color: "secondary" },
+    { label: "Saved CVs", count: cvsCount, href: "/haunted/cv", color: "secondary" },
   ];
 
   return (

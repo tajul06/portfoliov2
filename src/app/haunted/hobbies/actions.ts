@@ -2,11 +2,15 @@
 
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/db";
+import { requireAdminAction } from "@/lib/auth";
+import { parseIntOrDefault } from "@/lib/validation";
 
 export async function createHobby(formData: FormData) {
-  const name = formData.get("name") as string;
+  await requireAdminAction();
+
+  const name = (formData.get("name") as string)?.trim();
   const icon = (formData.get("icon") as string) || "🎯";
-  const sortOrder = parseInt((formData.get("sortOrder") as string) || "0", 10);
+  const sortOrder = parseIntOrDefault(formData.get("sortOrder"), 0);
 
   if (!name) throw new Error("Name is required");
 
@@ -19,14 +23,17 @@ export async function createHobby(formData: FormData) {
   });
 
   revalidatePath("/hobbies");
+  revalidatePath("/beyond");
   revalidatePath("/haunted");
   revalidatePath("/haunted/hobbies");
 }
 
 export async function updateHobby(id: string, formData: FormData) {
-  const name = formData.get("name") as string;
+  await requireAdminAction();
+
+  const name = (formData.get("name") as string)?.trim();
   const icon = (formData.get("icon") as string) || "🎯";
-  const sortOrder = parseInt((formData.get("sortOrder") as string) || "0", 10);
+  const sortOrder = parseIntOrDefault(formData.get("sortOrder"), 0);
 
   if (!name) throw new Error("Name is required");
 
@@ -40,13 +47,17 @@ export async function updateHobby(id: string, formData: FormData) {
   });
 
   revalidatePath("/hobbies");
+  revalidatePath("/beyond");
   revalidatePath("/haunted");
   revalidatePath("/haunted/hobbies");
 }
 
 export async function deleteHobby(id: string) {
+  await requireAdminAction();
+
   await prisma.hobby.delete({ where: { id } });
   revalidatePath("/hobbies");
+  revalidatePath("/beyond");
   revalidatePath("/haunted");
   revalidatePath("/haunted/hobbies");
 }

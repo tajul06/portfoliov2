@@ -6,13 +6,17 @@ import { Reveal } from "@/components/reveal";
 import { SITE_NAME } from "@/lib/constants";
 import { ArrowLeft } from "lucide-react";
 
+export const revalidate = 3600;
+
 export default async function SkillsPage() {
-  const profile = await prisma.profile.findFirst().catch(() => null);
-  const skills = await prisma.skill
-    .findMany({
-      orderBy: [{ group: "asc" }, { sortOrder: "asc" }],
-    })
-    .catch(() => []);
+  const [profile, skills] = await Promise.all([
+    prisma.profile.findFirst().catch(() => null),
+    prisma.skill
+      .findMany({
+        orderBy: [{ group: "asc" }, { sortOrder: "asc" }],
+      })
+      .catch(() => []),
+  ]);
 
   type SkillItem = {
     id: string;
@@ -53,6 +57,11 @@ export default async function SkillsPage() {
         </Reveal>
 
         <section className="container mx-auto px-6 pb-20 max-w-5xl">
+          {skills.length === 0 ? (
+            <div className="text-center py-16 border border-border rounded-3xl bg-card">
+              <p className="text-muted-foreground">No skills added yet.</p>
+            </div>
+          ) : (
           <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
             {Object.entries(grouped).map(([group, groupSkills], index) => (
               <Reveal key={group} delay={index * 0.08}>
@@ -72,6 +81,7 @@ export default async function SkillsPage() {
               </Reveal>
             ))}
           </div>
+          )}
         </section>
       </div>
 

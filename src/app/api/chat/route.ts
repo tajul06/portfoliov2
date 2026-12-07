@@ -17,11 +17,17 @@ const DAILY_LIMIT_USD = parseFloat(process.env.CHATBOT_DAILY_LIMIT_USD || "5.00"
 const MAX_MESSAGE_LENGTH = 500;
 
 function getRateLimitKey(req: NextRequest): string {
-  return req.ip || req.headers.get("x-forwarded-for") || "unknown";
+  const forwarded = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
+  return req.ip || forwarded || "unknown";
 }
 
 function checkRateLimit(key: string): boolean {
   const now = Date.now();
+  if (rateLimitStore.size > 500) {
+    rateLimitStore.forEach((val, k) => {
+      if (now > val.resetAt) rateLimitStore.delete(k);
+    });
+  }
   const entry = rateLimitStore.get(key);
 
   if (!entry || now > entry.resetAt) {
@@ -106,7 +112,13 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const { message } = await req.json();
+    let body: { message?: unknown };
+    try {
+      body = await req.json();
+    } catch {
+      return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
+    }
+    const { message } = body;
 
     // Input validation
     if (!message || typeof message !== "string") {
@@ -130,14 +142,6 @@ export async function POST(req: NextRequest) {
     }
 
     const genAI = new GoogleGenerativeAI(apiKey);
-
-    // Try primary model first, fallback to secondary
-    let model;
-    try {
-      model = genAI.getGenerativeModel({ model: "gemini-3.5-flash-lite" });
-    } catch {
-      model = genAI.getGenerativeModel({ model: "gemini-3.1-flash-lite" });
-    }
 
     // Build system prompt with full portfolio context
     const systemPrompt = `You are Waddle, Md. Tajul Islam's AI Duck Assistant. Answer all questions strictly based on this embedded portfolio data. If asked about anything outside this scope, politely decline and provide the email.
@@ -178,20 +182,30 @@ ${context.experience.length > 0 ? context.experience.map((e) => `${e.role} at ${
 - For out-of-scope questions, say "I don't have that information. Reach out to ${context.profile?.email}."
 - Be professional ,friendly and helpful.`;
 
-    const chat = model.startChat({
-      history: [
-        {
-          role: "user",
-          parts: [{ text: systemPrompt }],
-        },
-        {
-          role: "model",
-          parts: [{ text: "I understand. I'll answer questions based strictly on the portfolio information provided, and direct users to email for anything outside that scope." }],
-        },
-      ],
-    });
+    const modelCandidates = ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite"];
+    let result: Awaited<ReturnType<ReturnType<typeof genAI.getGenerativeModel>["startChat"]>> extends never
+      ? never
+      : any;
+    let lastError: unknown;
 
-    const result = await chat.sendMessageStream(message);
+    for (const modelName of modelCandidates) {
+      try {
+        const model = genAI.getGenerativeModel({
+          model: modelName,
+          systemInstruction: systemPrompt,
+        });
+        const chat = model.startChat();
+        result = await chat.sendMessageStream(message);
+        lastError = null;
+        break;
+      } catch (err) {
+        lastError = err;
+      }
+    }
+
+    if (lastError || !result) {
+      throw lastError || new Error("Failed to generate response");
+    }
 
     const stream = new ReadableStream({
       async start(controller) {

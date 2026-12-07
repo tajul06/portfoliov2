@@ -5,10 +5,10 @@ export const mockProfile = {
   id: "1",
   name: "Md Tajul Islam",
   headline: "Software Developer",
-  bio: `I'm a software developer specializing in ML/AI, web systems, Flask apps, and RAG systems.
+  bio: `I engineer applied AI systems, retrieval-augmented generation (RAG) pipelines, and full-stack applications with FastAPI, React, and Next.js.
 
-Over time, I found my true passion in practical machine learning and web systems. I started building local-first AI tools, Flask applications, and data-driven prototypes. Through hands-on experience in model training, inspection workflows, and privacy-preserving RAG systems, I am constantly trying to push my limits. Every new project is a step forward in turning my ideas into reality.`,
-  photoUrl: null,
+Lately I've been focused on local-first voice agents (Whisper.cpp, Llama.cpp, Kokoro TTS on Vulkan), multi-stage document Q&A with vector search and cross-encoder reranking, and few-shot computer vision pipelines for defect detection and aerial tracking.`,
+  photoUrl: "/avatar.png",
   email: "md.tajul2000@gmail.com",
   githubUrl: "https://github.com/tajul06",
   linkedinUrl: "https://linkedin.com/in/tajul06/",

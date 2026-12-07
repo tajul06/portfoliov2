@@ -5,26 +5,28 @@ import Footer from "@/components/footer";
 import { Reveal } from "@/components/reveal";
 import {
   SITE_NAME,
-  DEFAULT_EXPERIENCES,
-  DEFAULT_EDUCATION,
   formatYearOnly,
   formatYearRange,
 } from "@/lib/constants";
 import { ArrowLeft } from "lucide-react";
 
+export const revalidate = 3600;
+
 export default async function ExperiencePage() {
-  const profile = await prisma.profile.findFirst().catch(() => null);
-  const experiences = await prisma.experience
-    .findMany({
-      where: { visible: true },
-      orderBy: { sortOrder: "asc" },
-    })
-    .catch(() => []);
-  const education = await prisma.education
-    .findMany({
-      orderBy: { sortOrder: "asc" },
-    })
-    .catch(() => []);
+  const [profile, experiences, education] = await Promise.all([
+    prisma.profile.findFirst().catch(() => null),
+    prisma.experience
+      .findMany({
+        where: { visible: true },
+        orderBy: { sortOrder: "asc" },
+      })
+      .catch(() => []),
+    prisma.education
+      .findMany({
+        orderBy: { sortOrder: "asc" },
+      })
+      .catch(() => []),
+  ]);
 
   return (
     <main className="min-h-screen bg-background flex flex-col justify-between">
@@ -49,6 +51,12 @@ export default async function ExperiencePage() {
         </Reveal>
 
         <section className="container mx-auto px-6 pb-16 max-w-5xl">
+          {experiences.length === 0 && education.length === 0 && (
+            <div className="text-center py-16 border border-border rounded-3xl bg-card">
+              <p className="text-muted-foreground">No experience or education entries added yet.</p>
+            </div>
+          )}
+
           {experiences.length > 0 && (
             <div className="mb-16">
               <Reveal>

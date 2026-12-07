@@ -6,13 +6,17 @@ import { Reveal } from "@/components/reveal";
 import { SITE_NAME } from "@/lib/constants";
 import { ArrowLeft } from "lucide-react";
 
+export const revalidate = 3600;
+
 export default async function AnimePage() {
-  const profile = await prisma.profile.findFirst().catch(() => null);
-  const animeList = await prisma.anime
-    .findMany({
-      orderBy: [{ status: "asc" }, { sortOrder: "asc" }],
-    })
-    .catch(() => []);
+  const [profile, animeList] = await Promise.all([
+    prisma.profile.findFirst().catch(() => null),
+    prisma.anime
+      .findMany({
+        orderBy: [{ status: "asc" }, { sortOrder: "asc" }],
+      })
+      .catch(() => []),
+  ]);
 
   const completed = animeList.filter((a) => a.status === "Completed");
   const watching = animeList.filter((a) => a.status === "Watching");

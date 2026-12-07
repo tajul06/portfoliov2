@@ -2,14 +2,21 @@
 
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/db";
+import { requireAdminAction } from "@/lib/auth";
+import {
+  parseIntOrDefault,
+  parseOptionalInt,
+  sanitizeHttpUrl,
+} from "@/lib/validation";
 
 export async function createAnime(formData: FormData) {
-  const title = formData.get("title") as string;
+  await requireAdminAction();
+
+  const title = (formData.get("title") as string)?.trim();
   const status = (formData.get("status") as string) || "Plan to Watch";
-  const ratingRaw = formData.get("rating") as string;
-  const rating = ratingRaw ? parseInt(ratingRaw, 10) : null;
-  const coverUrl = (formData.get("coverUrl") as string) || null;
-  const sortOrder = parseInt((formData.get("sortOrder") as string) || "0", 10);
+  const rating = parseOptionalInt(formData.get("rating"));
+  const coverUrl = sanitizeHttpUrl(formData.get("coverUrl"));
+  const sortOrder = parseIntOrDefault(formData.get("sortOrder"), 0);
 
   if (!title) throw new Error("Title is required");
 
@@ -24,11 +31,14 @@ export async function createAnime(formData: FormData) {
   });
 
   revalidatePath("/anime");
+  revalidatePath("/beyond");
   revalidatePath("/haunted");
   revalidatePath("/haunted/anime");
 }
 
 export async function updateAnimeStatus(id: string, status: string, rating?: number | null) {
+  await requireAdminAction();
+
   await prisma.anime.update({
     where: { id },
     data: {
@@ -38,17 +48,19 @@ export async function updateAnimeStatus(id: string, status: string, rating?: num
   });
 
   revalidatePath("/anime");
+  revalidatePath("/beyond");
   revalidatePath("/haunted");
   revalidatePath("/haunted/anime");
 }
 
 export async function updateAnime(id: string, formData: FormData) {
-  const title = formData.get("title") as string;
+  await requireAdminAction();
+
+  const title = (formData.get("title") as string)?.trim();
   const status = (formData.get("status") as string) || "Plan to Watch";
-  const ratingRaw = formData.get("rating") as string;
-  const rating = ratingRaw ? parseInt(ratingRaw, 10) : null;
-  const coverUrl = (formData.get("coverUrl") as string) || null;
-  const sortOrder = parseInt((formData.get("sortOrder") as string) || "0", 10);
+  const rating = parseOptionalInt(formData.get("rating"));
+  const coverUrl = sanitizeHttpUrl(formData.get("coverUrl"));
+  const sortOrder = parseIntOrDefault(formData.get("sortOrder"), 0);
 
   if (!title) throw new Error("Title is required");
 
@@ -64,16 +76,20 @@ export async function updateAnime(id: string, formData: FormData) {
   });
 
   revalidatePath("/anime");
+  revalidatePath("/beyond");
   revalidatePath("/haunted");
   revalidatePath("/haunted/anime");
 }
 
 export async function deleteAnime(id: string) {
+  await requireAdminAction();
+
   await prisma.anime.delete({
     where: { id },
   });
 
   revalidatePath("/anime");
+  revalidatePath("/beyond");
   revalidatePath("/haunted");
   revalidatePath("/haunted/anime");
 }

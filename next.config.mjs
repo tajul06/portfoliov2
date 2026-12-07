@@ -1,31 +1,12 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   images: {
-    domains: [
-      'images.unsplash.com',
-      'github.com',
-      'avatars.githubusercontent.com',
-      'urxmhcwxawknhbeokhdv.supabase.co'
+    remotePatterns: [
+      { protocol: 'https', hostname: 'images.unsplash.com' },
+      { protocol: 'https', hostname: 'github.com' },
+      { protocol: 'https', hostname: 'avatars.githubusercontent.com' },
+      { protocol: 'https', hostname: 'urxmhcwxawknhbeokhdv.supabase.co' },
     ],
-  },
-  experimental: {
-    serverActions: {
-      allowedOrigins: ['localhost:3000'],
-    },
-  },
-  async redirects() {
-    return [
-      {
-        source: '/admin/:path*',
-        destination: '/haunted/:path*',
-        permanent: false,
-      },
-      {
-        source: '/admin',
-        destination: '/haunted',
-        permanent: false,
-      },
-    ];
   },
 };
 

@@ -5,11 +5,9 @@ import { HomeClient } from "./home-client";
 import {
   SITE_NAME,
   DEFAULT_ACHIEVEMENTS,
-  DEFAULT_EXPERIENCES,
-  DEFAULT_EDUCATION,
 } from "@/lib/constants";
 
-export const revalidate = 60;
+export const revalidate = 3600;
 
 export default async function Home() {
   // Fetch all home page data concurrently in a single parallel round-trip
@@ -17,7 +15,6 @@ export default async function Home() {
     profile,
     projects,
     totalProjectsCount,
-    allProjectsTags,
     skills,
     experiences,
     education,
@@ -27,7 +24,7 @@ export default async function Home() {
       .findMany({
         where: { visible: true },
         orderBy: { sortOrder: "asc" },
-        take: 4,
+        take: 3,
       })
       .catch(() => []),
     prisma.project
@@ -35,12 +32,6 @@ export default async function Home() {
         where: { visible: true },
       })
       .catch(() => 0),
-    prisma.project
-      .findMany({
-        where: { visible: true },
-        select: { tags: true },
-      })
-      .catch(() => []),
     prisma.skill
       .findMany({
         orderBy: { sortOrder: "asc" },
@@ -59,12 +50,15 @@ export default async function Home() {
       .catch(() => []),
   ]);
 
-  const techStack = Array.from(
-    new Set([
-      ...allProjectsTags.flatMap((p) => p.tags),
-      ...projects.flatMap((p) => p.tags),
-    ])
-  ).slice(0, 8);
+  const techStack = [
+    "Python",
+    "PyTorch",
+    "FastAPI",
+    "React",
+    "LangGraph",
+    "OpenCV",
+    "Supabase",
+  ];
 
   const hasExperience = experiences.length > 0 || education.length > 0;
 
@@ -75,7 +69,7 @@ export default async function Home() {
         <HomeClient
           profile={profile}
           projects={projects}
-          totalProjectsCount={Math.max(totalProjectsCount, allProjectsTags.length, projects.length)}
+          totalProjectsCount={Math.max(totalProjectsCount, projects.length)}
           skills={skills}
           techStack={techStack}
           experiences={experiences}

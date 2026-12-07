@@ -2,15 +2,22 @@
 
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/db";
+import { requireAdminAction } from "@/lib/auth";
+import {
+  parseIntOrDefault,
+  parseOptionalInt,
+  sanitizeHttpUrl,
+} from "@/lib/validation";
 
 export async function createBook(formData: FormData) {
-  const title = formData.get("title") as string;
-  const author = formData.get("author") as string;
+  await requireAdminAction();
+
+  const title = (formData.get("title") as string)?.trim();
+  const author = (formData.get("author") as string)?.trim();
   const status = (formData.get("status") as string) || "Want to Read";
-  const ratingRaw = formData.get("rating") as string;
-  const rating = ratingRaw ? parseInt(ratingRaw, 10) : null;
-  const coverUrl = (formData.get("coverUrl") as string) || null;
-  const sortOrder = parseInt((formData.get("sortOrder") as string) || "0", 10);
+  const rating = parseOptionalInt(formData.get("rating"));
+  const coverUrl = sanitizeHttpUrl(formData.get("coverUrl"));
+  const sortOrder = parseIntOrDefault(formData.get("sortOrder"), 0);
 
   if (!title || !author) throw new Error("Title and Author are required");
 
@@ -26,18 +33,20 @@ export async function createBook(formData: FormData) {
   });
 
   revalidatePath("/books");
+  revalidatePath("/beyond");
   revalidatePath("/haunted");
   revalidatePath("/haunted/books");
 }
 
 export async function updateBook(id: string, formData: FormData) {
-  const title = formData.get("title") as string;
-  const author = formData.get("author") as string;
+  await requireAdminAction();
+
+  const title = (formData.get("title") as string)?.trim();
+  const author = (formData.get("author") as string)?.trim();
   const status = (formData.get("status") as string) || "Want to Read";
-  const ratingRaw = formData.get("rating") as string;
-  const rating = ratingRaw ? parseInt(ratingRaw, 10) : null;
-  const coverUrl = (formData.get("coverUrl") as string) || null;
-  const sortOrder = parseInt((formData.get("sortOrder") as string) || "0", 10);
+  const rating = parseOptionalInt(formData.get("rating"));
+  const coverUrl = sanitizeHttpUrl(formData.get("coverUrl"));
+  const sortOrder = parseIntOrDefault(formData.get("sortOrder"), 0);
 
   if (!title || !author) throw new Error("Title and Author are required");
 
@@ -54,16 +63,20 @@ export async function updateBook(id: string, formData: FormData) {
   });
 
   revalidatePath("/books");
+  revalidatePath("/beyond");
   revalidatePath("/haunted");
   revalidatePath("/haunted/books");
 }
 
 export async function deleteBook(id: string) {
+  await requireAdminAction();
+
   await prisma.book.delete({
     where: { id },
   });
 
   revalidatePath("/books");
+  revalidatePath("/beyond");
   revalidatePath("/haunted");
   revalidatePath("/haunted/books");
 }

@@ -7,13 +7,16 @@ export const runtime = "nodejs";
 export async function GET(req: NextRequest) {
   const startTime = Date.now();
 
-  // Optional security check: if CRON_SECRET is configured, require Bearer token
   const authHeader = req.headers.get("authorization");
   const cronSecret = process.env.CRON_SECRET;
-  if (cronSecret && authHeader !== `Bearer ${cronSecret}`) {
+  if (
+    (process.env.NODE_ENV === "production" && !cronSecret) ||
+    (cronSecret && authHeader !== `Bearer ${cronSecret}`)
+  ) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
+  let dbConnected = true;
   let dbStatus = "connected";
   let dbLatencyMs = 0;
 
@@ -22,16 +25,20 @@ export async function GET(req: NextRequest) {
     // Lightweight database ping query to keep Supabase pooler active
     await prisma.$queryRaw`SELECT 1`;
     dbLatencyMs = Date.now() - dbStart;
-  } catch (err: any) {
-    dbStatus = `error: ${err.message || "Failed to reach database"}`;
+  } catch (err) {
+    console.error("Keep-alive database check failed:", err);
+    dbConnected = false;
+    dbStatus = "error";
   }
 
   const responseTimeMs = Date.now() - startTime;
 
   return NextResponse.json(
     {
-      status: "alive",
-      message: "Server and database keep-alive heartbeat successful",
+      status: dbConnected ? "alive" : "degraded",
+      message: dbConnected
+        ? "Server and database keep-alive heartbeat successful"
+        : "Server is alive but database check failed",
       timestamp: new Date().toISOString(),
       database: {
         status: dbStatus,
@@ -41,10 +48,10 @@ export async function GET(req: NextRequest) {
       uptimeSeconds: Math.floor(process.uptime()),
     },
     {
-      status: 200,
+      status: dbConnected ? 200 : 503,
       headers: {
         "Cache-Control": "no-store, no-cache, must-revalidate, proxy-revalidate",
-        "X-Keep-Alive": "healthy",
+        "X-Keep-Alive": dbConnected ? "healthy" : "degraded",
       },
     }
   );

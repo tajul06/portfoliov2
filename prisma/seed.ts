@@ -13,10 +13,11 @@ async function main() {
       id: "1",
       name: "Md Tajul Islam",
       headline: "Software Developer",
-      bio: `I'm a software developer specializing in ML/AI, web systems, Flask apps, and RAG systems.
+      bio: `I engineer applied AI systems, retrieval-augmented generation (RAG) pipelines, and full-stack applications with FastAPI, React, and Next.js.
 
-Over time, I found my true passion in practical machine learning and web systems. I started building local-first AI tools, Flask applications, and data-driven prototypes. Through hands-on experience in model training, inspection workflows, and privacy-preserving RAG systems, I am constantly trying to push my limits. Every new project is a step forward in turning my ideas into reality.`,
+Lately I've been focused on local-first voice agents (Whisper.cpp, Llama.cpp, Kokoro TTS on Vulkan), multi-stage document Q&A with vector search and cross-encoder reranking, and few-shot computer vision pipelines for defect detection and aerial tracking.`,
       email: "md.tajul2000@gmail.com",
+      photoUrl: "/avatar.png",
       githubUrl: "https://github.com/tajul06",
       linkedinUrl: "https://linkedin.com/in/tajul06/",
       location: "Dhaka, Bangladesh",
@@ -30,13 +31,7 @@ Over time, I found my true passion in practical machine learning and web systems
     data: [
       {
         name: "TalkBuddy",
-        description: `Real-time conversational voice agent powered by local open-source AI. Ultra-low-latency voice conversations (~3 seconds time-to-first-audio) with GPU-accelerated execution on AMD Radeon via Vulkan. No cloud dependencies, no API keys.
-
-**Performance** (AMD Ryzen 5 3600 + RX 5600 XT):
-- STT (Whisper small GPU): 260-450ms
-- LLM First Token (Llama 3.2 3B): 620-950ms
-- TTS (Kokoro-82M): 100-180ms
-- Total TTFA: 2.8-3.5 seconds`,
+        description: `Local-first voice agent with ~3s latency on AMD Vulkan GPU using Whisper.cpp, Llama 3.2, and Kokoro TTS.`,
         overview: JSON.stringify({
           problem: "Cloud-based voice assistants suffer from latency bottlenecks and raise serious privacy concerns by transmitting private audio over the internet.",
           solution: "A 100% local-first conversational voice agent running entirely on consumer hardware (AMD Vulkan GPU) with ~3s time-to-first-audio.",
@@ -109,24 +104,27 @@ Over time, I found my true passion in practical machine learning and web systems
       },
       {
         name: "AI Sensei",
-        description: `Authenticated PDF study assistant with Retrieval-Augmented Generation (RAG) for intelligent document Q&A. Built with LangChain, Pinecone vector database, and Google Gemini. Live at https://ai-sensei-lime.vercel.app.`,
+        description: `Authenticated PDF study assistant with RAG for grounded Q&A, built with LangGraph, Pinecone, and Gemini.`,
         overview: JSON.stringify({
-          problem: "Students waste time searching long PDFs for answers, and general chatbots answer without grounding in the student's own material.",
-          solution: "An authenticated study assistant: upload PDFs per subject, ask questions, and get answers grounded only in your documents, streamed live with proper math rendering.",
+          problem: "Students waste time searching long PDFs for answers, and general chatbots answer without grounding in the student's own material or verifying symbolic math.",
+          solution: "An authenticated study assistant hosted on Vercel (React 19) and Azure Container Apps (FastAPI + LangGraph): upload PDFs per subject, ask questions, and get answers grounded in your textbooks with KaTeX math and clickable PDF page citations.",
           features: [
-            "Per-user, per-subject isolated knowledge base",
-            "Two-stage retrieval: dense search + cross-encoder reranking",
-            "Token-by-token streaming responses",
-            "Google/email auth and persistent chat history",
+            "Bounded LangGraph StateGraph (recursion_limit=10) with NVIDIA NIM query routing & SymPy math evaluation",
+            "Two-stage retrieval: Pinecone dense search + score-preserving Jina AI reranking (Hit@5: 0.625, Faithfulness: 97.4%)",
+            "Hybrid PDF ingestion: PyMuPDF4LLM + Gemini Vision at 150 DPI for math-heavy & diagram pages",
+            "Instant Guest Demo Mode (5 req/hr) + Supabase email/Google OAuth & persistent session history",
           ],
           liveUrl: "https://ai-sensei-lime.vercel.app",
         }),
         challenges: JSON.stringify({
-          // NOTE TO USER: Replace placeholders with specific project claims/numbers
           pairs: [
             {
-              challenge: "<REPLACE: specific problem, e.g. High latency during multi-page PDF embedding and retrieval>",
-              resolution: "<REPLACE: specific fix and measurable result, e.g. Implemented recursive chunking with Jina cross-encoder reranking, reducing irrelevant chunk injection by 40%>",
+              challenge: "Baseline dense vector retrieval (Hit@5 = 0.562) missed exact textbook derivations on dense STEM PDFs, while adding a cross-encoder reranker increased end-to-end latency.",
+              resolution: "Added score-preserving Jina AI reranking over top-k Pinecone candidates, lifting Hit@5 to 0.625 (+11.2% relative) with 97.4% faithfulness & refusal accuracy (n = 38 evals) at a +0.81s latency trade-off (5.63s → 6.44s).",
+            },
+            {
+              challenge: "Unbounded agent loops and open guest access risk runaway LLM token costs and API rate-limit exhaustion.",
+              resolution: "Bounded the LangGraph StateGraph at recursion_limit=10, offloaded symbolic math to local SymPy evaluate_math, and enforced a 5 req/hr guest JWT quota alongside per-user Supabase rate checks.",
             },
           ],
         }),
@@ -134,43 +132,42 @@ Over time, I found my true passion in practical machine learning and web systems
         architecture: JSON.stringify({
           stages: [
             {
-              title: "1. Document Ingestion",
+              title: "1. Ingestion & Vision OCR",
               items: [
-                "PDF text extraction with PyMuPDF",
-                "RecursiveCharacterTextSplitter chunking (chunk_size=1000, chunk_overlap=200)",
-                "Embeddings: sentence-transformers/all-MiniLM-L6-v2",
-                "Vector storage: Pinecone (namespaced per user + subject)",
+                "PyMuPDF4LLM + Gemini Vision at 150 DPI for math/diagram pages",
+                "RecursiveCharacterTextSplitter + batched Gemini embeddings",
+                "Pinecone vector storage namespaced per user + subject",
               ],
             },
             {
-              title: "2. Retrieval & Reranking",
+              title: "2. LangGraph Agent & Reranking",
               items: [
-                "Dense vector retrieval from Pinecone (top-k=10)",
-                "Jina AI reranker (jinaai/jina-reranker-v2-base-multilingual)",
-                "Cross-encoder reranking for improved precision",
+                "Bounded StateGraph (recursion_limit=10) with NVIDIA NIM router",
+                "search_textbook: Pinecone retrieval + Jina AI reranker (Hit@5: 0.625)",
+                "Local SymPy evaluate_math tool for deterministic algebra/calculus",
               ],
             },
             {
-              title: "3. Generation",
+              title: "3. Streaming Synthesis",
               items: [
-                "Google Gemini 1.5 Flash for response synthesis",
-                "LCEL chain: retrieval -> rerank -> format context -> generate",
-                "Token-by-token streaming from FastAPI to React frontend",
+                "Google Gemini final synthesis streamed token-by-token",
+                "LangGraph v2 status events + KaTeX math + clickable page citations",
+                "97.4% faithfulness & 97.4% refusal accuracy across 38 evals",
               ],
             },
             {
-              title: "4. Auth & Storage",
+              title: "4. Vercel & Azure Deployment",
               items: [
-                "Supabase email/Google OAuth",
-                "Session history persisted in Supabase PostgreSQL",
-                "Markdown + GFM + KaTeX math rendering in chat UI",
+                "React 19 + TypeScript + Vite frontend deployed on Vercel",
+                "FastAPI Python 3.14 container on Azure Container Apps (ghcr.io CI/CD)",
+                "Supabase JWT auth, Guest Mode (5/hr), and persistent chat history",
               ],
             },
           ],
-          techStack: ["FastAPI", "LangChain (LCEL)", "Pinecone", "Google Gemini", "Jina AI", "React", "TypeScript", "Supabase"],
+          techStack: ["FastAPI", "LangGraph", "Pinecone", "Google Gemini", "NVIDIA NIM", "Jina AI", "React 19", "Supabase"],
         }),
         repoUrl: "https://github.com/tajul06/AI-Sensei",
-        tags: ["Python", "FastAPI", "React", "LangChain", "RAG", "Pinecone", "Gemini", "TypeScript"],
+        tags: ["Python", "FastAPI", "React", "LangGraph", "RAG", "Pinecone", "Gemini", "TypeScript"],
         sortOrder: 1,
         visible: true,
       },

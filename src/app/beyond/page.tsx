@@ -6,48 +6,48 @@ import Footer from "@/components/footer";
 import { Reveal } from "@/components/reveal";
 import { SITE_NAME } from "@/lib/constants";
 
+export const revalidate = 3600;
+
 export default async function BeyondCodePage() {
-  const profile = await prisma.profile.findFirst().catch(() => null);
-  const photos = await prisma.photoAlbum
-    .findMany({
-      orderBy: { sortOrder: "asc" },
-      take: 12,
-    })
-    .catch(() => []);
-
-  const articles = await prisma.article
-    .findMany({
-      where: { published: true },
-      orderBy: { sortOrder: "asc" },
-      select: {
-        id: true,
-        title: true,
-        slug: true,
-        excerpt: true,
-        content: true,
-      },
-    })
-    .catch(() => []);
-
-  const books = await prisma.book
-    .findMany({
-      orderBy: { sortOrder: "asc" },
-      take: 8,
-    })
-    .catch(() => []);
-
-  const anime = await prisma.anime
-    .findMany({
-      orderBy: { sortOrder: "asc" },
-      take: 8,
-    })
-    .catch(() => []);
-
-  const hobbies = await prisma.hobby
-    .findMany({
-      orderBy: { sortOrder: "asc" },
-    })
-    .catch(() => []);
+  const [profile, photos, articles, books, anime, hobbies] = await Promise.all([
+    prisma.profile.findFirst().catch(() => null),
+    prisma.photoAlbum
+      .findMany({
+        orderBy: { sortOrder: "asc" },
+        take: 12,
+      })
+      .catch(() => []),
+    prisma.article
+      .findMany({
+        where: { published: true },
+        orderBy: { sortOrder: "asc" },
+        select: {
+          id: true,
+          title: true,
+          slug: true,
+          excerpt: true,
+          content: true,
+        },
+      })
+      .catch(() => []),
+    prisma.book
+      .findMany({
+        orderBy: { sortOrder: "asc" },
+        take: 8,
+      })
+      .catch(() => []),
+    prisma.anime
+      .findMany({
+        orderBy: { sortOrder: "asc" },
+        take: 8,
+      })
+      .catch(() => []),
+    prisma.hobby
+      .findMany({
+        orderBy: { sortOrder: "asc" },
+      })
+      .catch(() => []),
+  ]);
 
   return (
     <main className="min-h-screen bg-background flex flex-col justify-between">
@@ -80,6 +80,7 @@ export default async function BeyondCodePage() {
                       src={photo.imageUrl}
                       alt={photo.title}
                       fill
+                      unoptimized
                       className="object-cover group-hover:scale-105 transition-transform duration-300"
                     />
                   </div>
@@ -138,6 +139,7 @@ export default async function BeyondCodePage() {
                             src={book.coverUrl}
                             alt={book.title}
                             fill
+                            unoptimized
                             className="object-cover"
                           />
                         </div>
@@ -178,6 +180,7 @@ export default async function BeyondCodePage() {
                             src={item.coverUrl}
                             alt={item.title}
                             fill
+                            unoptimized
                             className="object-cover"
                           />
                         </div>

@@ -2,8 +2,11 @@
 
 import { prisma } from "@/lib/db";
 import { redirect } from "next/navigation";
+import { requireAdminAction } from "@/lib/auth";
 
 export async function generateCV(formData: FormData) {
+  await requireAdminAction();
+
   const jobTitle = formData.get("jobTitle") as string;
   const company = formData.get("company") as string;
   const jdText = formData.get("jdText") as string;

@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import { Menu, X, Github, Linkedin, Mail } from "lucide-react";
-import { SITE_NAME, SITE_GITHUB, SITE_LINKEDIN, SITE_EMAIL } from "@/lib/constants";
+import { SITE_NAME, SITE_GITHUB, SITE_LINKEDIN } from "@/lib/constants";
 import { ThemeToggle } from "@/components/theme-toggle";
 
 interface NavbarProps {
@@ -13,12 +13,18 @@ interface NavbarProps {
   hasExperience?: boolean;
 }
 
-export default function Navbar({ name = SITE_NAME, hasExperience = false }: NavbarProps) {
+export default function Navbar({ name = SITE_NAME, hasExperience = true }: NavbarProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const pathname = usePathname();
 
   const isProjects = pathname?.startsWith("/projects");
-  const isBeyond = pathname === "/beyond";
+  const isBeyond =
+    pathname === "/beyond" ||
+    pathname?.startsWith("/notebook") ||
+    pathname?.startsWith("/hobbies") ||
+    pathname?.startsWith("/anime") ||
+    pathname?.startsWith("/books") ||
+    pathname?.startsWith("/photos");
   const isExperience = pathname?.startsWith("/experience");
 
   const menuVariants = {
@@ -103,26 +109,26 @@ export default function Navbar({ name = SITE_NAME, hasExperience = false }: Navb
             </Link>
           )}
           <Link
-            href="/contact"
-            aria-current={pathname === "/contact" ? "page" : undefined}
+            href="/beyond"
+            aria-current={isBeyond ? "page" : undefined}
             className={`transition-colors ${
-              pathname === "/contact"
+              isBeyond
                 ? "text-foreground font-semibold"
                 : "text-muted-foreground hover:text-foreground"
             }`}
           >
-            Contacts
+            Beyond
           </Link>
           <Link
-            href="/beyond"
-            aria-current={isBeyond ? "page" : undefined}
-            className={`px-3 py-1 rounded-full border transition-colors text-xs font-medium ${
-              isBeyond
-                ? "border-accent text-accent bg-accent/10 font-semibold"
-                : "border-border text-foreground hover:bg-secondary"
+            href="/contact"
+            aria-current={pathname === "/contact" ? "page" : undefined}
+            className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all ${
+              pathname === "/contact"
+                ? "bg-accent text-accent-foreground ring-2 ring-accent/30"
+                : "bg-accent text-accent-foreground hover:opacity-90"
             }`}
           >
-            Beyond
+            Contact
           </Link>
 
           {/* Social Icons matching reference */}
@@ -149,15 +155,13 @@ export default function Navbar({ name = SITE_NAME, hasExperience = false }: Navb
                 <Linkedin className="w-4 h-4" />
               </a>
             )}
-            {SITE_EMAIL && (
-              <a
-                href={`mailto:${SITE_EMAIL}`}
-                className="text-muted-foreground hover:text-foreground transition-colors p-1"
-                aria-label="Send Email"
-              >
-                <Mail className="w-4 h-4" />
-              </a>
-            )}
+            <Link
+              href="/contact"
+              className="text-muted-foreground hover:text-foreground transition-colors p-1"
+              aria-label="Contact Form"
+            >
+              <Mail className="w-4 h-4" />
+            </Link>
             <ThemeToggle />
           </div>
         </nav>
@@ -227,20 +231,20 @@ export default function Navbar({ name = SITE_NAME, hasExperience = false }: Navb
               )}
               <motion.div variants={menuItemVariants}>
                 <Link
-                  href="/contact"
+                  href="/beyond"
                   onClick={() => setMobileMenuOpen(false)}
                   className="block text-base text-muted-foreground hover:text-foreground py-1"
                 >
-                  Contacts
+                  Beyond
                 </Link>
               </motion.div>
               <motion.div variants={menuItemVariants}>
                 <Link
-                  href="/beyond"
+                  href="/contact"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="inline-block mt-2 px-4 py-1.5 rounded-full border border-border text-sm font-medium hover:bg-secondary"
+                  className="inline-block mt-2 px-4 py-1.5 rounded-full bg-accent text-accent-foreground text-sm font-semibold hover:opacity-90"
                 >
-                  Beyond Code →
+                  Contact
                 </Link>
               </motion.div>
 
@@ -256,11 +260,14 @@ export default function Navbar({ name = SITE_NAME, hasExperience = false }: Navb
                     <Linkedin className="w-4 h-4" />
                   </a>
                 )}
-                {SITE_EMAIL && (
-                  <a href={`mailto:${SITE_EMAIL}`} className="text-muted-foreground hover:text-foreground">
-                    <Mail className="w-4 h-4" />
-                  </a>
-                )}
+                <Link
+                  href="/contact"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="text-muted-foreground hover:text-foreground"
+                  aria-label="Contact Form"
+                >
+                  <Mail className="w-4 h-4" />
+                </Link>
               </motion.div>
             </div>
           </motion.div>

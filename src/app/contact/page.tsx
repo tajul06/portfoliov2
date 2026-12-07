@@ -4,7 +4,10 @@ import Navbar from "@/components/navbar";
 import Footer from "@/components/footer";
 import { Reveal } from "@/components/reveal";
 import { SITE_NAME } from "@/lib/constants";
-import { ArrowLeft, Github, Linkedin, Mail, MapPin, MessageCircle, Facebook } from "lucide-react";
+import { ContactForm } from "@/components/contact-form";
+import { ArrowLeft, Github, Linkedin, MapPin, MessageCircle } from "lucide-react";
+
+export const revalidate = 3600;
 
 export default async function ContactPage() {
   const profile = await prisma.profile.findFirst().catch(() => null);
@@ -34,29 +37,17 @@ export default async function ContactPage() {
           </section>
         </Reveal>
 
-        {/* Contact Details */}
+        {/* Contact Form & Details */}
         <Reveal delay={0.1}>
           <section className="container mx-auto px-6 pb-20 max-w-5xl">
-            <div className="p-8 md:p-12 rounded-3xl border border-border bg-card hover:border-accent/40 transition-colors max-w-2xl space-y-8">
-              <h2 className="text-2xl font-heading font-bold uppercase tracking-tight">Get in Touch</h2>
+            <div className="grid lg:grid-cols-12 gap-8 items-start">
+              <div className="lg:col-span-7 p-8 rounded-3xl border border-border bg-card space-y-6">
+                <h2 className="text-2xl font-heading font-bold uppercase tracking-tight">Send a Message</h2>
+                <ContactForm />
+              </div>
 
-              <div className="space-y-6 text-base">
-                {profile?.email && (
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-2xl bg-muted flex items-center justify-center text-foreground flex-shrink-0">
-                      <Mail className="w-5 h-5" />
-                    </div>
-                    <div>
-                      <span className="text-xs text-muted-foreground block uppercase tracking-wider">Email</span>
-                      <a
-                        href={`mailto:${profile.email}`}
-                        className="text-foreground hover:text-accent font-medium transition-colors"
-                      >
-                        {profile.email}
-                      </a>
-                    </div>
-                  </div>
-                )}
+              <div className="lg:col-span-5 p-8 rounded-3xl border border-border bg-card space-y-6">
+                <h2 className="text-xl font-heading font-bold uppercase tracking-tight">Direct Channels</h2>
 
                 <div className="flex items-center gap-3">
                   <div className="w-10 h-10 rounded-2xl bg-muted flex items-center justify-center text-foreground flex-shrink-0">
@@ -69,53 +60,40 @@ export default async function ContactPage() {
                     </span>
                   </div>
                 </div>
-              </div>
 
-              <div className="flex flex-wrap gap-4 pt-4 border-t border-border">
-                {profile?.githubUrl && (
+                <div className="flex flex-wrap gap-3 pt-4 border-t border-border">
+                  {profile?.githubUrl && (
+                    <a
+                      href={profile.githubUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="btn-primary inline-flex items-center gap-2"
+                    >
+                      <Github className="w-4 h-4" />
+                      <span>GitHub</span>
+                    </a>
+                  )}
+                  {profile?.linkedinUrl && (
+                    <a
+                      href={profile.linkedinUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="btn-secondary inline-flex items-center gap-2"
+                    >
+                      <Linkedin className="w-4 h-4" />
+                      <span>LinkedIn</span>
+                    </a>
+                  )}
                   <a
-                    href={profile.githubUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="btn-primary inline-flex items-center gap-2"
-                  >
-                    <Github className="w-4 h-4" />
-                    <span>GitHub</span>
-                  </a>
-                )}
-                {profile?.linkedinUrl && (
-                  <a
-                    href={profile.linkedinUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="btn-secondary inline-flex items-center gap-2"
-                  >
-                    <Linkedin className="w-4 h-4" />
-                    <span>LinkedIn</span>
-                  </a>
-                )}
-                {profile?.discordUrl && (
-                  <a
-                    href={profile.discordUrl}
+                    href="https://wa.me/8801535209226"
                     target="_blank"
                     rel="noopener noreferrer"
                     className="btn-secondary inline-flex items-center gap-2"
                   >
                     <MessageCircle className="w-4 h-4" />
-                    <span>Discord</span>
+                    <span>WhatsApp</span>
                   </a>
-                )}
-                {profile?.facebookUrl && (
-                  <a
-                    href={profile.facebookUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="btn-secondary inline-flex items-center gap-2"
-                  >
-                    <Facebook className="w-4 h-4" />
-                    <span>Facebook</span>
-                  </a>
-                )}
+                </div>
               </div>
             </div>
           </section>

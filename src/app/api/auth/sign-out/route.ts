@@ -1,20 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
-import { signOut } from "@/lib/auth";
-
-export async function GET(request: NextRequest) {
-  try {
-    await signOut();
-  } catch {
-    // ignore
-  }
-  return NextResponse.redirect(new URL("/login", request.url));
-}
+import { createClient } from "@/lib/supabase/server";
 
 export async function POST(request: NextRequest) {
   try {
-    await signOut();
+    const supabase = createClient();
+    await supabase.auth.signOut();
   } catch {
     // ignore
   }
-  return NextResponse.redirect(new URL("/login", request.url));
+  return NextResponse.redirect(new URL("/haunted", request.url), { status: 303 });
 }

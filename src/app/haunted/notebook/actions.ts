@@ -3,8 +3,11 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/db";
+import { requireAdminAction } from "@/lib/auth";
 
 export async function createArticle(formData: FormData) {
+  await requireAdminAction();
+
   const title = (formData.get("title") as string)?.trim();
   const slug = (formData.get("slug") as string)?.trim().toLowerCase();
   const excerpt = (formData.get("excerpt") as string)?.trim() || null;
@@ -25,6 +28,8 @@ export async function createArticle(formData: FormData) {
 }
 
 export async function deleteArticle(id: string) {
+  await requireAdminAction();
+
   try {
     const article = await prisma.article.findUnique({
       where: { id },
@@ -51,6 +56,8 @@ export async function deleteArticle(id: string) {
 }
 
 export async function togglePublish(id: string, published: boolean) {
+  await requireAdminAction();
+
   try {
     const article = await prisma.article.update({
       where: { id },

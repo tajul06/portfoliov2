@@ -6,14 +6,18 @@ import { Reveal } from "@/components/reveal";
 import { SITE_NAME } from "@/lib/constants";
 import { ArrowLeft } from "lucide-react";
 
+export const revalidate = 3600;
+
 export default async function NotebookPage() {
-  const profile = await prisma.profile.findFirst().catch(() => null);
-  const articles = await prisma.article
-    .findMany({
-      where: { published: true },
-      orderBy: [{ sortOrder: "asc" }, { createdAt: "desc" }],
-    })
-    .catch(() => []);
+  const [profile, articles] = await Promise.all([
+    prisma.profile.findFirst().catch(() => null),
+    prisma.article
+      .findMany({
+        where: { published: true },
+        orderBy: [{ sortOrder: "asc" }, { createdAt: "desc" }],
+      })
+      .catch(() => []),
+  ]);
 
   return (
     <main className="min-h-screen bg-background flex flex-col justify-between">

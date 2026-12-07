@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { prisma } from "@/lib/db";
 import { BooksClient } from "./books-client";
 
@@ -16,5 +17,9 @@ export default async function AdminBooksPage() {
     sortOrder: b.sortOrder,
   }));
 
-  return <BooksClient initialBooks={initialBooks} />;
+  return (
+    <Suspense fallback={<div className="p-6 text-muted-foreground">Loading books...</div>}>
+      <BooksClient initialBooks={initialBooks} />
+    </Suspense>
+  );
 }

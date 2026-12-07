@@ -6,13 +6,17 @@ import { Reveal } from "@/components/reveal";
 import { SITE_NAME } from "@/lib/constants";
 import { ArrowLeft } from "lucide-react";
 
+export const revalidate = 3600;
+
 export default async function BooksPage() {
-  const profile = await prisma.profile.findFirst().catch(() => null);
-  const books = await prisma.book
-    .findMany({
-      orderBy: [{ status: "asc" }, { sortOrder: "asc" }],
-    })
-    .catch(() => []);
+  const [profile, books] = await Promise.all([
+    prisma.profile.findFirst().catch(() => null),
+    prisma.book
+      .findMany({
+        orderBy: [{ status: "asc" }, { sortOrder: "asc" }],
+      })
+      .catch(() => []),
+  ]);
 
   const read = books.filter((b) => b.status === "Read");
   const reading = books.filter((b) => b.status === "Reading");

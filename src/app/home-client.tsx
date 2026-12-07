@@ -4,8 +4,10 @@ import Link from "next/link";
 import Image from "next/image";
 import { motion } from "framer-motion";
 import { Reveal } from "@/components/reveal";
+import { FlagshipAiSenseiCard } from "@/components/flagship-ai-sensei-card";
+import { ContactForm } from "@/components/contact-form";
 import { slugify, stripMarkdown, formatYearOnly, formatYearRange } from "@/lib/constants";
-import { Github, Linkedin, Mail, MessageCircle, Facebook, ArrowUpRight, ArrowRight } from "lucide-react";
+import { Github, Linkedin, MessageCircle, ArrowRight, FileText } from "lucide-react";
 
 interface Profile {
   name: string | null;
@@ -28,6 +30,7 @@ interface Project {
   repoUrl: string | null;
   link: string | null;
   imageUrl?: string | null;
+  architecture?: string | null;
 }
 
 interface Experience {
@@ -136,7 +139,7 @@ export function HomeClient({
               {/* Friendly greeting line */}
               <motion.div variants={heroItemVariants}>
                 <span className="text-xl sm:text-2xl font-medium text-muted-foreground block">
-                  Hi , I&apos;m {displayName},
+                  Hi, I&apos;m {displayName}
                 </span>
               </motion.div>
 
@@ -145,7 +148,9 @@ export function HomeClient({
                 variants={heroItemVariants}
                 className="hero-headline text-foreground text-left"
               >
-                I&apos;M A SOFTWARE &amp; AI DEVELOPER
+                SOFTWARE &amp; AI
+                <br />
+                DEVELOPER
               </motion.h1>
 
               {/* Descriptive Elevator Pitch */}
@@ -155,17 +160,17 @@ export function HomeClient({
               >
                 {profile?.headline ||
                   profile?.bio ||
-                  "Building machine learning systems, computer vision architectures, and robust web applications with pragmatic, production-focused engineering."}
+                  "I build software that listens, thinks, and sees—combining RAG pipelines, computer vision, and local voice models into fast, reliable products."}
               </motion.p>
 
               {/* Primary Signature Call to Action (The Underline CTA from Reference) */}
               <motion.div variants={heroItemVariants} className="pt-2 flex flex-col sm:flex-row sm:items-center gap-6">
                 <Link
                   href="/projects"
-                  className="inline-flex items-center gap-2 text-xl font-bold text-foreground hover:text-accent pb-1 border-b-2 border-foreground hover:border-accent transition-all duration-200 group self-start"
+                  className="btn-accent inline-flex items-center gap-2 text-sm self-start sm:self-auto group"
                 >
                   <span>View My Projects</span>
-                  <ArrowRight className="w-5 h-5 group-hover:translate-x-1.5 transition-transform" />
+                  <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
                 </Link>
 
                 <div className="flex items-center gap-3">
@@ -175,15 +180,24 @@ export function HomeClient({
                   >
                     About Me
                   </Link>
-                  {profile?.resumeUrl && (
+                  {profile?.resumeUrl ? (
                     <a
                       href={profile.resumeUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="px-5 py-2.5 rounded-full border border-border text-sm font-medium hover:bg-secondary text-foreground transition-colors"
+                      className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border border-border text-sm font-medium hover:bg-secondary text-foreground transition-colors"
                     >
-                      Resume
+                      <FileText className="w-4 h-4" />
+                      <span>Resume</span>
                     </a>
+                  ) : (
+                    <Link
+                      href="/resume"
+                      className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border border-border text-sm font-medium hover:bg-secondary text-foreground transition-colors"
+                    >
+                      <FileText className="w-4 h-4" />
+                      <span>Resume</span>
+                    </Link>
                   )}
                 </div>
               </motion.div>
@@ -191,7 +205,10 @@ export function HomeClient({
               {/* Tech Stack Chips */}
               <motion.div variants={heroItemVariants} className="pt-4 flex flex-wrap gap-2">
                 {techStack.map((tech) => (
-                  <span key={tech} className="pill">
+                  <span
+                    key={tech}
+                    className="inline-flex items-center rounded-md bg-white/[0.04] text-neutral-400 text-xs font-mono px-2.5 py-1"
+                  >
                     {tech}
                   </span>
                 ))}
@@ -204,20 +221,24 @@ export function HomeClient({
                 variants={heroItemVariants}
                 className="relative z-10 w-full max-w-[340px] sm:max-w-[400px]"
               >
-                {/* Smoky halo behind character */}
-                <div className="absolute -inset-4 sm:-inset-8 rounded-full bg-accent/15 blur-3xl pointer-events-none" />
-
                 {profile?.photoUrl ? (
-                  <div className="relative aspect-[4/5] rounded-3xl overflow-hidden border border-border/80 bg-card/60 backdrop-blur-md shadow-2xl">
+                  <div
+                    className="relative aspect-[4/5] rounded-3xl overflow-hidden border border-white/10 shadow-2xl"
+                    style={{
+                      background:
+                        "radial-gradient(circle at 50% 38%, rgba(249, 115, 22, 0.14) 0%, #1e1e24 44%, #141414 80%)",
+                    }}
+                  >
                     <Image
                       src={profile.photoUrl}
                       alt={profile.name || "Md. Tajul Islam"}
                       fill
-                      className="object-cover object-top"
+                      unoptimized
+                      className="object-contain object-bottom scale-110 origin-bottom px-2 pt-2 drop-shadow-[0_12px_28px_rgba(0,0,0,0.65)]"
                       priority
                     />
                     {/* Soft bottom gradient to blend with the canvas */}
-                    <div className="absolute inset-0 bg-gradient-to-t from-background/90 via-transparent to-transparent pointer-events-none" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#141414]/85 via-transparent to-transparent pointer-events-none" />
                   </div>
                 ) : (
                   /* Stylized developer portrait artwork with warm orange collar matching reference */
@@ -250,14 +271,9 @@ export function HomeClient({
       <Reveal>
         <section id="projects" className="container mx-auto px-6 py-20 max-w-6xl border-t border-border/70">
           <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between mb-12 gap-4">
-            <div>
-              <span className="text-xs font-semibold uppercase tracking-wider text-accent block mb-2">
-                Portfolio Showcase
-              </span>
-              <h2 className="text-3xl md:text-5xl font-extrabold tracking-tight text-foreground">
-                Featured Projects
-              </h2>
-            </div>
+            <h2 className="text-3xl md:text-5xl font-extrabold tracking-tight text-foreground">
+              Featured Projects
+            </h2>
             <Link
               href="/projects"
               className="text-sm font-semibold text-accent hover:underline inline-flex items-center gap-1 self-start sm:self-auto"
@@ -268,84 +284,100 @@ export function HomeClient({
           </div>
 
           <div className="grid gap-8 md:grid-cols-2">
-            {projects.map((project, index) => (
-              <motion.div
-                key={project.id}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.2 }}
-                transition={{
-                  duration: 0.5,
-                  delay: index * 0.08,
-                  ease: [0.22, 1, 0.36, 1] as any,
-                }}
-              >
-                <Link
-                  href={`/projects/${slugify(project.name)}`}
-                  className="group block p-7 rounded-2xl border border-border/80 bg-card hover:border-accent/60 hover:shadow-xl transition-all duration-300 h-full flex flex-col justify-between"
+            {[...projects]
+              .sort((a, b) => {
+                const aFeat = a.name.toLowerCase().includes("ai sensei") ? 0 : 1;
+                const bFeat = b.name.toLowerCase().includes("ai sensei") ? 0 : 1;
+                return aFeat - bFeat;
+              })
+              .map((project, index) => {
+              if (project.name.toLowerCase().includes("ai sensei")) {
+                return (
+                  <motion.div
+                    key={project.id}
+                    className="md:col-span-2"
+                    initial={{ opacity: 0, y: 20 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, amount: 0.15 }}
+                    transition={{
+                      duration: 0.5,
+                      delay: 0,
+                      ease: [0.22, 1, 0.36, 1] as any,
+                    }}
+                  >
+                    <FlagshipAiSenseiCard project={project} />
+                  </motion.div>
+                );
+              }
+
+              return (
+                <motion.div
+                  key={project.id}
+                  initial={{ opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.2 }}
+                  transition={{
+                    duration: 0.5,
+                    delay: index * 0.08,
+                    ease: [0.22, 1, 0.36, 1] as any,
+                  }}
                 >
-                  <div>
-                    {project.imageUrl && (
-                      <div className="mb-5 rounded-xl overflow-hidden aspect-video border border-border/50">
-                        <img
-                          src={project.imageUrl}
-                          alt={project.name}
-                          loading="lazy"
-                          decoding="async"
-                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
-                        />
+                  <Link
+                    href={`/projects/${slugify(project.name)}`}
+                    className="group p-7 rounded-2xl border border-border/80 bg-card hover:border-accent/60 hover:shadow-xl transition-all duration-300 h-full flex flex-col justify-between"
+                  >
+                    <div>
+                      {project.imageUrl && (
+                        <div className="mb-5 rounded-xl overflow-hidden aspect-video border border-border/50">
+                          <img
+                            src={project.imageUrl}
+                            alt={project.name}
+                            loading="lazy"
+                            decoding="async"
+                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
+                          />
+                        </div>
+                      )}
+
+                      <div className="mb-2">
+                        <h3 className="text-xl md:text-2xl font-bold text-foreground group-hover:text-accent transition-colors">
+                          {project.name}
+                        </h3>
                       </div>
-                    )}
 
-                    <div className="flex items-start justify-between gap-4 mb-2">
-                      <h3 className="text-xl md:text-2xl font-bold text-foreground group-hover:text-accent transition-colors">
-                        {project.name}
-                      </h3>
-                      <ArrowUpRight className="w-5 h-5 text-muted-foreground group-hover:text-accent group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all flex-shrink-0 mt-1" />
+                      <p className="text-muted-foreground mb-6 line-clamp-3 leading-relaxed text-sm">
+                        {stripMarkdown(project.description)}
+                      </p>
                     </div>
 
-                    <p className="text-muted-foreground mb-6 line-clamp-3 leading-relaxed text-sm">
-                      {stripMarkdown(project.description)}
-                    </p>
-                  </div>
+                    <div>
+                      {/* Tech stack pills */}
+                      <div className="flex flex-wrap gap-2 mb-4">
+                        {project.tags.slice(0, 4).map((tag) => (
+                          <span key={tag} className="pill text-xs">
+                            {tag}
+                          </span>
+                        ))}
+                      </div>
 
-                  <div>
-                    {/* Tech stack pills */}
-                    <div className="flex flex-wrap gap-2 mb-4">
-                      {project.tags.slice(0, 4).map((tag) => (
-                        <span key={tag} className="pill text-xs">
-                          {tag}
-                        </span>
-                      ))}
+                      {/* Quick Links */}
+                      <div className="flex gap-4 text-xs font-semibold pt-3 border-t border-border/60 text-muted-foreground">
+                        {project.repoUrl && (
+                          <span className="hover:text-foreground transition-colors">
+                            GitHub Repo →
+                          </span>
+                        )}
+                        {project.link && (
+                          <span className="hover:text-accent transition-colors">
+                            Live Demo →
+                          </span>
+                        )}
+                      </div>
                     </div>
-
-                    {/* Quick Links */}
-                    <div className="flex gap-4 text-xs font-semibold pt-3 border-t border-border/60 text-muted-foreground">
-                      {project.repoUrl && (
-                        <span className="hover:text-foreground transition-colors">
-                          GitHub Repo →
-                        </span>
-                      )}
-                      {project.link && (
-                        <span className="hover:text-accent transition-colors">
-                          Live Demo →
-                        </span>
-                      )}
-                    </div>
-                  </div>
-                </Link>
-              </motion.div>
-            ))}
-          </div>
-
-          <div className="text-center mt-12">
-            <Link
-              href="/projects"
-              className="inline-flex items-center gap-2 text-base font-bold text-foreground hover:text-accent pb-1 border-b-2 border-foreground hover:border-accent transition-all duration-200"
-            >
-              <span>Explore All Shipped Work</span>
-              <span>→</span>
-            </Link>
+                  </Link>
+                </motion.div>
+              );
+            })}
           </div>
         </section>
       </Reveal>
@@ -357,14 +389,9 @@ export function HomeClient({
         <Reveal>
           <section id="experience" className="container mx-auto px-6 py-20 max-w-6xl border-t border-border/70">
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-12 gap-4">
-              <div>
-                <span className="text-xs font-semibold uppercase tracking-wider text-accent block mb-2">
-                  Timeline
-                </span>
-                <h2 className="text-3xl md:text-5xl font-extrabold tracking-tight text-foreground">
-                  Experience &amp; Education
-                </h2>
-              </div>
+              <h2 className="text-3xl md:text-5xl font-extrabold tracking-tight text-foreground">
+                Experience &amp; Education
+              </h2>
               <Link
                 href="/experience"
                 className="text-sm font-semibold text-accent hover:underline inline-flex items-center gap-1 self-start sm:self-auto"
@@ -374,7 +401,7 @@ export function HomeClient({
               </Link>
             </div>
 
-            <div className="max-w-3xl mx-auto space-y-12">
+            <div className="max-w-3xl space-y-12">
               {/* Experience items */}
               {experiences.length > 0 && (
                 <div className="space-y-6">
@@ -384,7 +411,7 @@ export function HomeClient({
                   </h3>
                   <div className="space-y-6 pl-4 border-l-2 border-border/70">
                     {[...experiences]
-                      .sort((a, b) => (b.sortOrder || 0) - (a.sortOrder || 0))
+                      .sort((a, b) => (a.sortOrder || 0) - (b.sortOrder || 0))
                       .map((exp) => (
                         <div key={exp.id} className="relative pl-6 group">
                           <div className="absolute -left-[23px] top-1.5 w-3 h-3 rounded-full bg-accent ring-4 ring-background" />
@@ -398,8 +425,8 @@ export function HomeClient({
                           </div>
                           <p className="text-sm text-muted-foreground mb-3">{exp.company}</p>
                           <ul className="list-disc list-inside text-sm text-muted-foreground space-y-2">
-                            {exp.bullets.map((bullet) => (
-                              <li key={bullet} className="leading-relaxed">{bullet}</li>
+                            {exp.bullets.map((bullet, idx) => (
+                              <li key={`${exp.id}-${idx}`} className="leading-relaxed">{bullet}</li>
                             ))}
                           </ul>
                         </div>
@@ -412,17 +439,17 @@ export function HomeClient({
               {education.length > 0 && (
                 <div className="space-y-6 pt-4">
                   <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-2">
-                    <span className="w-2 h-2 rounded-full bg-emerald inline-block" />
+                    <span className="w-2 h-2 rounded-full bg-accent inline-block" />
                     Academic Background
                   </h3>
                   <div className="space-y-6 pl-4 border-l-2 border-border/70">
                     {[...education]
-                      .sort((a, b) => (b.sortOrder || 0) - (a.sortOrder || 0))
+                      .sort((a, b) => (a.sortOrder || 0) - (b.sortOrder || 0))
                       .map((edu) => (
                         <div key={edu.id} className="relative pl-6 group">
-                          <div className="absolute -left-[23px] top-1.5 w-3 h-3 rounded-full bg-emerald ring-4 ring-background" />
+                          <div className="absolute -left-[23px] top-1.5 w-3 h-3 rounded-full bg-accent ring-4 ring-background" />
                           <div className="flex flex-col sm:flex-row sm:justify-between sm:items-baseline gap-1 mb-1">
-                            <h4 className="text-lg font-bold text-foreground group-hover:text-emerald transition-colors">
+                            <h4 className="text-lg font-bold text-foreground group-hover:text-accent transition-colors">
                               {edu.degree}
                             </h4>
                             <span className="text-xs font-mono font-medium text-muted-foreground self-start sm:self-auto">
@@ -453,37 +480,18 @@ export function HomeClient({
         >
           <div className="grid md:grid-cols-[1fr_2fr] gap-10 items-start">
             <div>
-              <span className="text-xs font-semibold uppercase tracking-wider text-accent block mb-2">
-                Personal Bio
-              </span>
               <h2 className="text-3xl md:text-5xl font-extrabold tracking-tight text-foreground">
                 About Me
               </h2>
             </div>
             <div className="space-y-6">
               <p className="text-lg sm:text-xl text-foreground font-medium leading-relaxed">
-                Focused on applied machine learning, distributed backend architectures, and developer tooling.
+                Focused on RAG pipelines, FastAPI &amp; React systems, and local voice/vision models.
               </p>
               <p className="text-base text-muted-foreground leading-relaxed whitespace-pre-line">
                 {profile?.bio ||
-                  "I'm a software developer specializing in ML/AI, web systems, Flask apps, and RAG systems. I focus on building pragmatic solutions that solve real problems."}
+                  "I engineer applied AI systems, retrieval-augmented generation (RAG) pipelines, and full-stack applications with FastAPI, React, and Next.js."}
               </p>
-
-              {/* Stats overview */}
-              <div className="grid grid-cols-3 gap-6 pt-6 border-t border-border/60">
-                <div>
-                  <div className="text-3xl md:text-4xl font-extrabold text-foreground">{totalProjectsCount ?? projects.length}</div>
-                  <div className="text-xs text-muted-foreground mt-1">Projects Built</div>
-                </div>
-                <div>
-                  <div className="text-3xl md:text-4xl font-extrabold text-foreground">{skills.length}</div>
-                  <div className="text-xs text-muted-foreground mt-1">Core Skills</div>
-                </div>
-                <div>
-                  <div className="text-3xl md:text-4xl font-extrabold text-foreground">{techStack.length}</div>
-                  <div className="text-xs text-muted-foreground mt-1">Tech Stack</div>
-                </div>
-              </div>
             </div>
           </div>
         </section>
@@ -495,72 +503,52 @@ export function HomeClient({
       <Reveal>
         <section id="contact" className="container mx-auto px-6 py-20 max-w-6xl border-t border-border/70">
           <div className="p-8 md:p-12 rounded-3xl border border-border/80 bg-card relative overflow-hidden shadow-xl">
-            <div className="max-w-2xl space-y-6">
-              <span className="text-xs font-semibold uppercase tracking-wider text-accent block">
-                Let&apos;s Connect
-              </span>
-              <h2 className="text-3xl md:text-5xl font-extrabold tracking-tight text-foreground">
-                Have a Project or Idea in Mind?
-              </h2>
-              <p className="text-base text-muted-foreground leading-relaxed">
-                Open to collaborations, engineering roles, and innovative ML application developments. Feel free to reach out directly.
-              </p>
+            <div className="grid lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+              <div className="lg:col-span-5 space-y-6">
+                <h2 className="text-3xl md:text-5xl font-extrabold tracking-tight text-foreground">
+                  Get in Touch
+                </h2>
+                <p className="text-base text-muted-foreground leading-relaxed">
+                  Open to ML/AI engineering roles and full-stack collaborations. Send a note directly or connect via socials.
+                </p>
 
-              {profile?.email && (
-                <div className="pt-2">
+                <div className="flex flex-wrap gap-3 pt-4 border-t border-border/60">
+                  {profile?.githubUrl && (
+                    <a
+                      href={profile.githubUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="btn-secondary inline-flex items-center gap-2 text-sm"
+                    >
+                      <Github className="w-4 h-4" />
+                      <span>GitHub</span>
+                    </a>
+                  )}
+                  {profile?.linkedinUrl && (
+                    <a
+                      href={profile.linkedinUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="btn-secondary inline-flex items-center gap-2 text-sm"
+                    >
+                      <Linkedin className="w-4 h-4" />
+                      <span>LinkedIn</span>
+                    </a>
+                  )}
                   <a
-                    href={`mailto:${profile.email}`}
-                    className="inline-flex items-center gap-2 text-xl md:text-2xl font-bold text-foreground hover:text-accent pb-1 border-b-2 border-foreground hover:border-accent transition-colors"
-                  >
-                    <span>{profile.email}</span>
-                    <ArrowRight className="w-5 h-5" />
-                  </a>
-                </div>
-              )}
-
-              <div className="flex flex-wrap gap-4 pt-6 border-t border-border/60">
-                {profile?.email && (
-                  <a
-                    href={`mailto:${profile.email}`}
-                    className="btn-accent inline-flex items-center gap-2 text-sm"
-                  >
-                    <Mail className="w-4 h-4" />
-                    <span>Send Message</span>
-                  </a>
-                )}
-                {profile?.githubUrl && (
-                  <a
-                    href={profile.githubUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="btn-secondary inline-flex items-center gap-2 text-sm"
-                  >
-                    <Github className="w-4 h-4" />
-                    <span>GitHub</span>
-                  </a>
-                )}
-                {profile?.linkedinUrl && (
-                  <a
-                    href={profile.linkedinUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="btn-secondary inline-flex items-center gap-2 text-sm"
-                  >
-                    <Linkedin className="w-4 h-4" />
-                    <span>LinkedIn</span>
-                  </a>
-                )}
-                {profile?.discordUrl && (
-                  <a
-                    href={profile.discordUrl}
+                    href="https://wa.me/8801535209226"
                     target="_blank"
                     rel="noopener noreferrer"
                     className="btn-secondary inline-flex items-center gap-2 text-sm"
                   >
                     <MessageCircle className="w-4 h-4" />
-                    <span>Discord</span>
+                    <span>WhatsApp</span>
                   </a>
-                )}
+                </div>
+              </div>
+
+              <div className="lg:col-span-7">
+                <ContactForm />
               </div>
             </div>
           </div>

@@ -37,6 +37,19 @@ export default function AIChatAssistant() {
   const openButtonRef = useRef<HTMLButtonElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
+  const typingTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const isMountedRef = useRef(true);
+
+  useEffect(() => {
+    isMountedRef.current = true;
+    return () => {
+      isMountedRef.current = false;
+      if (typingTimerRef.current) {
+        clearTimeout(typingTimerRef.current);
+      }
+    };
+  }, []);
+
   // Trigger mascot expression safely
   const playDuck = useCallback((expression: string) => {
     if (typeof window === "undefined") return;
@@ -137,6 +150,10 @@ export default function AIChatAssistant() {
       // Smooth typewriter display loop (runs concurrently with stream reader)
       const typingPromise = new Promise<void>((resolve) => {
         const step = () => {
+          if (!isMountedRef.current) {
+            resolve();
+            return;
+          }
           if (displayedText.length < fullText.length) {
             if (!hasStartedTyping) {
               hasStartedTyping = true;
@@ -160,9 +177,9 @@ export default function AIChatAssistant() {
               )
             );
 
-            setTimeout(step, 16);
+            typingTimerRef.current = setTimeout(step, 16);
           } else if (!streamDone) {
-            setTimeout(step, 25);
+            typingTimerRef.current = setTimeout(step, 25);
           } else {
             // Stream complete and all text displayed
             playDuck("smile");
@@ -275,19 +292,21 @@ export default function AIChatAssistant() {
             </div>
 
             {/* Living Mascot Character */}
-            <div className="relative">
-              <exode-mascot
-                id="floating-duck-mascot"
-                mascot={selectedMascot}
-                src={`/mascots/${selectedMascot}.bexode`}
-                base="/mascots/"
-                colors="#ffd23f,#ff8a00,#fff7e0"
-                mood="95"
-                follow="true"
-                style={{ width: "92px", height: "92px", display: "inline-block" }}
-              />
-              {/* Soft ground shadow under duck feet */}
-              <div className="w-16 h-2.5 rounded-[100%] bg-foreground/15 dark:bg-black/50 blur-[2px] mx-auto -mt-2 transition-transform duration-200 group-hover:scale-90 group-hover:opacity-60" />
+            <div className="relative flex flex-col items-center">
+              <div className="w-[96px] h-[96px] rounded-full bg-[#141414]/85 backdrop-blur-md border border-white/10 shadow-2xl flex items-center justify-center overflow-hidden transition-all duration-200 group-hover:border-accent/50 group-hover:shadow-accent/20">
+                <exode-mascot
+                  id="floating-duck-mascot"
+                  mascot={selectedMascot}
+                  src={`/mascots/${selectedMascot}.bexode`}
+                  base="/mascots/"
+                  colors="#ffd23f,#ff8a00,#18181b"
+                  mood="95"
+                  follow="true"
+                  style={{ width: "86px", height: "86px", display: "inline-block" }}
+                />
+              </div>
+              {/* Soft ground shadow under duck */}
+              <div className="w-16 h-2.5 rounded-[100%] bg-foreground/15 dark:bg-black/50 blur-[2px] mx-auto mt-1 transition-transform duration-200 group-hover:scale-90 group-hover:opacity-60" />
             </div>
           </motion.div>
         )}
@@ -322,7 +341,7 @@ export default function AIChatAssistant() {
                     mascot={selectedMascot}
                     src={`/mascots/${selectedMascot}.bexode`}
                     base="/mascots/"
-                    colors="#ffd23f,#ff8a00,#fff7e0"
+                    colors="#ffd23f,#ff8a00,#18181b"
                     mood="95"
                     style={{ width: "52px", height: "52px", display: "inline-block" }}
                   />
@@ -408,7 +427,7 @@ export default function AIChatAssistant() {
                       mascot={selectedMascot}
                       src={`/mascots/${selectedMascot}.bexode`}
                       base="/mascots/"
-                      colors="#ffd23f,#ff8a00,#fff7e0"
+                      colors="#ffd23f,#ff8a00,#18181b"
                       mood="95"
                       style={{ width: "96px", height: "96px", display: "inline-block" }}
                     />

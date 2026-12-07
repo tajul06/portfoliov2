@@ -5,16 +5,18 @@ import { Reveal } from "@/components/reveal";
 import { ProjectsGrid } from "./projects-grid";
 import { SITE_NAME } from "@/lib/constants";
 
-export const revalidate = 60;
+export const revalidate = 3600;
 
 export default async function ProjectsPage() {
-  const profile = await prisma.profile.findFirst().catch(() => null);
-  const projects = await prisma.project
-    .findMany({
-      where: { visible: true },
-      orderBy: { sortOrder: "asc" },
-    })
-    .catch(() => []);
+  const [profile, projects] = await Promise.all([
+    prisma.profile.findFirst().catch(() => null),
+    prisma.project
+      .findMany({
+        where: { visible: true },
+        orderBy: { sortOrder: "asc" },
+      })
+      .catch(() => []),
+  ]);
 
   return (
     <main className="min-h-screen bg-background flex flex-col justify-between">
