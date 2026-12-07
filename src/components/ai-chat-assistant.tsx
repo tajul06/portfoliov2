@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useRef, useEffect, useCallback } from "react";
-import { X, Send, User, Sparkles, RefreshCw } from "lucide-react";
+import { X, Send, Square, User, Sparkles, RefreshCw } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import ReactMarkdown from "react-markdown";
 
@@ -13,37 +13,31 @@ interface Message {
 }
 
 const SUGGESTED_QUESTIONS = [
-  "What projects have you built?",
-  "How does TalkBuddy work?",
-  "What's your ML/AI tech stack?",
-  "Show me your GitHub & contact",
+  "Featured projects",
+  "How TalkBuddy works",
+  "Core tech stack",
 ];
 
 export default function AIChatAssistant() {
   const [isOpen, setIsOpen] = useState(false);
   const [selectedMascot, setSelectedMascot] = useState<"ip-2016" | "ip-0119">("ip-2016");
-  const [messages, setMessages] = useState<Message[]>([
-    {
-      id: "welcome",
-      sender: "bot",
-      text: "Quack! I'm Waddle, Tajul's AI Duck Assistant. Ask me anything about his projects, skills, or experience!",
-    },
-  ]);
+  const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const openButtonRef = useRef<HTMLButtonElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
   const typingTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const abortControllerRef = useRef<AbortController | null>(null);
   const isMountedRef = useRef(true);
 
   useEffect(() => {
     isMountedRef.current = true;
     return () => {
       isMountedRef.current = false;
+      abortControllerRef.current?.abort();
       if (typingTimerRef.current) {
         clearTimeout(typingTimerRef.current);
       }
@@ -111,26 +105,44 @@ export default function AIChatAssistant() {
     }
   }, [messages, isOpen]);
 
+  const handleClose = useCallback(() => {
+    setIsOpen(false);
+    setTimeout(() => openButtonRef.current?.focus(), 0);
+  }, []);
+
   // Escape closes, input autofocuses, background scroll locks while open
   useEffect(() => {
     if (!isOpen) return;
     inputRef.current?.focus();
     document.body.style.overflow = "hidden";
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") handleClose();
+      if (e.key === "Escape") {
+        e.preventDefault();
+        handleClose();
+      }
     };
     window.addEventListener("keydown", onKey);
     return () => {
       document.body.style.overflow = "";
       window.removeEventListener("keydown", onKey);
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isOpen]);
+  }, [isOpen, handleClose]);
 
-  const handleClose = () => {
-    setIsOpen(false);
-    setTimeout(() => openButtonRef.current?.focus(), 0);
-  };
+  const handleStop = useCallback(() => {
+    abortControllerRef.current?.abort();
+    abortControllerRef.current = null;
+    if (typingTimerRef.current) {
+      clearTimeout(typingTimerRef.current);
+      typingTimerRef.current = null;
+    }
+    setMessages((prev) =>
+      prev
+        .map((msg) => (msg.isStreaming ? { ...msg, isStreaming: false } : msg))
+        .filter((msg) => msg.sender === "user" || msg.text.trim().length > 0)
+    );
+    setLoading(false);
+    playDuck("smile");
+  }, [playDuck]);
 
   const handleSend = async (textToSend?: string) => {
     const query = (textToSend || input).trim();
@@ -143,11 +155,12 @@ export default function AIChatAssistant() {
     };
 
     const botMsgId = (Date.now() + 1).toString();
+    const controller = new AbortController();
+    abortControllerRef.current = controller;
 
     setMessages((prev) => [...prev, userMsg]);
     if (!textToSend) setInput("");
     setLoading(true);
-    setError(null);
 
     // Bot is working -> duck plays "think"
     playDuck("think");
@@ -157,6 +170,7 @@ export default function AIChatAssistant() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ message: query }),
+        signal: controller.signal,
       });
 
       if (!res.ok) {
@@ -248,8 +262,10 @@ export default function AIChatAssistant() {
 
       await typingPromise;
     } catch (err: any) {
+      if (err?.name === "AbortError") {
+        return;
+      }
       playDuck("nervous");
-      setError(err.message || "Something went wrong.");
       setMessages((prev) => {
         const exists = prev.some((m) => m.id === botMsgId);
         const fallbackText =
@@ -269,6 +285,7 @@ export default function AIChatAssistant() {
         }
       });
     } finally {
+      abortControllerRef.current = null;
       setLoading(false);
     }
   };
@@ -321,7 +338,7 @@ export default function AIChatAssistant() {
 
             {/* Living Mascot Character */}
             <div className="relative flex flex-col items-center">
-              <div className="w-[96px] h-[96px] rounded-full bg-[#141414]/85 backdrop-blur-md border border-white/10 shadow-2xl flex items-center justify-center overflow-hidden transition-all duration-200 group-hover:border-accent/50 group-hover:shadow-accent/20">
+              <div className="w-[96px] h-[96px] rounded-full bg-zinc-900/95 backdrop-blur-md border border-zinc-800 shadow-2xl flex items-center justify-center overflow-hidden transition-all duration-200 group-hover:border-accent/50 group-hover:shadow-accent/20">
                 <exode-mascot
                   id="floating-duck-mascot"
                   mascot={selectedMascot}
@@ -345,21 +362,21 @@ export default function AIChatAssistant() {
         {isOpen && (
           <motion.div
             role="dialog"
-            aria-label="AI Duck Assistant"
+            aria-label="Waddle — AI Duck Assistant"
             initial={{ opacity: 0, y: 20, scale: 0.95 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 20, scale: 0.95 }}
             transition={{ duration: 0.25, ease: [0.25, 0.46, 0.45, 0.94] as any }}
-            className="fixed inset-x-3 bottom-3 top-[10vh] z-50 sm:inset-x-auto sm:right-6 sm:bottom-6 sm:top-auto sm:w-[410px] sm:h-[min(580px,calc(100dvh-3rem))] bg-background border border-border rounded-3xl shadow-2xl flex flex-col overflow-hidden"
+            className="fixed inset-x-3 bottom-3 max-h-[80dvh] z-50 sm:inset-x-auto sm:right-6 sm:bottom-6 sm:w-[410px] sm:h-[min(580px,calc(100dvh-3rem))] sm:max-h-none bg-background border border-border rounded-3xl shadow-2xl flex flex-col overflow-hidden"
           >
             {/* Header with Interactive Mascot */}
-            <div className="px-4 sm:px-5 py-3 border-b border-border bg-card/70 backdrop-blur-md flex items-center justify-between gap-3">
+            <div className="px-4 sm:px-5 py-3 border-b border-border bg-card/70 backdrop-blur-md flex items-center justify-between gap-3 shrink-0">
               <div className="flex items-center gap-3">
                 {/* Waddle the Duck interactive avatar */}
                 <div
                   onClick={handleMascotClick}
                   title="Click Waddle for a trick! 🦆"
-                  className="relative w-12 h-12 rounded-2xl bg-muted/60 border border-border flex items-center justify-center cursor-pointer hover:scale-105 active:scale-95 transition-transform overflow-hidden shadow-sm group shrink-0"
+                  className="relative w-12 h-12 rounded-2xl bg-zinc-900/95 border border-zinc-800 flex items-center justify-center cursor-pointer hover:scale-105 active:scale-95 transition-transform overflow-hidden shadow-sm group shrink-0"
                 >
                   {isTalking && (
                     <span className="absolute -inset-0.5 rounded-2xl bg-accent/30 animate-pulse pointer-events-none" />
@@ -381,7 +398,7 @@ export default function AIChatAssistant() {
                 <div>
                   <div className="flex items-center gap-1.5">
                     <h3 className="text-sm font-bold text-foreground tracking-tight">
-                      {selectedMascot === "ip-2016" ? "Waddle" : "Brave Duck"}
+                      Waddle
                     </h3>
                     <span className="text-[10px] px-1.5 py-0.2 rounded-full bg-accent/15 text-accent font-semibold tracking-wide">
                       AI DUCK
@@ -407,7 +424,7 @@ export default function AIChatAssistant() {
                   ) : (
                     <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground mt-0.5">
                       <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 ring-2 ring-emerald-500/20" />
-                      <span>Online & tracking cursor</span>
+                      <span>Online · Interactive</span>
                     </div>
                   )}
                 </div>
@@ -415,18 +432,19 @@ export default function AIChatAssistant() {
 
               {/* Header Action Buttons */}
               <div className="flex items-center gap-1.5">
-                {/* Switch Duck Style: Waddle (3D) vs Brave Duck */}
+                {/* 3D / 2D view toggle */}
                 <button
                   onClick={() => {
                     const next = selectedMascot === "ip-2016" ? "ip-0119" : "ip-2016";
                     setSelectedMascot(next);
                     setTimeout(() => playDuck("wave"), 150);
                   }}
-                  title={`Switch Mascot (Current: ${selectedMascot === "ip-2016" ? "Waddle 3D" : "Brave Duck"})`}
-                  className="px-2 py-1 rounded-lg bg-muted hover:bg-muted/80 text-muted-foreground hover:text-foreground text-xs border border-border/50 flex items-center gap-1 transition-colors"
+                  title={`3D / 2D view toggle (currently ${selectedMascot === "ip-2016" ? "3D" : "2D"})`}
+                  aria-label={`3D / 2D view toggle (currently ${selectedMascot === "ip-2016" ? "3D" : "2D"})`}
+                  className="px-2 py-1 rounded-lg bg-muted hover:bg-muted/80 text-muted-foreground hover:text-foreground text-xs border border-border/50 flex items-center gap-1 transition-colors cursor-pointer"
                 >
                   <RefreshCw className="w-3 h-3 text-muted-foreground" />
-                  <span className="text-[10px] hidden sm:inline font-medium">
+                  <span className="text-[10px] font-medium">
                     {selectedMascot === "ip-2016" ? "3D" : "2D"}
                   </span>
                 </button>
@@ -442,14 +460,14 @@ export default function AIChatAssistant() {
             </div>
 
             {/* Messages Area */}
-            <div className="flex-1 overflow-y-auto p-4 space-y-3.5 text-sm" aria-live="polite">
-              {/* Featured Mascot Welcome Card (when conversation is fresh) */}
-              {messages.length === 1 && (
-                <div className="p-4 mx-1 rounded-2xl bg-card/60 border border-border/80 text-center flex flex-col items-center shadow-sm">
+            <div className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden chat-scrollbar p-4 space-y-3.5 text-sm" aria-live="polite">
+              {/* Compact Empty State (auto-hides after first message) */}
+              {messages.length === 0 && (
+                <div className="p-3.5 mx-1 rounded-2xl bg-card/60 border border-border/80 text-center flex flex-col items-center shadow-sm">
                   <div
                     onClick={handleMascotClick}
                     className="cursor-pointer hover:scale-105 transition-transform"
-                    title="Click me to play tricks!"
+                    title="Click Waddle for a trick! 🦆"
                   >
                     <exode-mascot
                       mascot={selectedMascot}
@@ -457,14 +475,14 @@ export default function AIChatAssistant() {
                       base="/mascots/"
                       colors="#ffd23f,#ff8a00,#18181b"
                       mood="95"
-                      style={{ width: "96px", height: "96px", display: "inline-block" }}
+                      style={{ width: "72px", height: "72px", display: "inline-block" }}
                     />
                   </div>
                   <h4 className="text-xs font-bold text-foreground mt-1">
-                    Meet {selectedMascot === "ip-2016" ? "Waddle" : "Brave Duck"}!
+                    Meet Waddle!
                   </h4>
-                  <p className="text-[11px] text-muted-foreground max-w-[260px] mt-0.5 leading-relaxed">
-                    Tajul&apos;s AI duck companion. It tracks your cursor, reacts to questions, and animates as it talks!
+                  <p className="text-[11px] text-muted-foreground max-w-[270px] mt-1 leading-relaxed">
+                    Quack! I&apos;m Waddle, Tajul&apos;s AI assistant. Ask me anything about his projects, skills, or experience.
                   </p>
                 </div>
               )}
@@ -574,9 +592,9 @@ export default function AIChatAssistant() {
               <div ref={messagesEndRef} />
             </div>
 
-            {/* Suggested Questions */}
-            {messages.length <= 2 && (
-              <div className="px-4 py-2 border-t border-border/50 bg-card/30">
+            {/* Suggested Questions (auto-hide after first message) */}
+            {messages.length === 0 && (
+              <div className="px-4 py-2.5 border-t border-border/50 bg-card/30 shrink-0">
                 <p className="text-[11px] text-muted-foreground mb-1.5 font-medium flex items-center gap-1">
                   <span>💡</span> Ask Waddle:
                 </p>
@@ -601,7 +619,7 @@ export default function AIChatAssistant() {
                 e.preventDefault();
                 handleSend();
               }}
-              className="p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] border-t border-border bg-card/50 flex items-center gap-2"
+              className="p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] border-t border-border bg-card/50 flex items-center gap-2 shrink-0"
             >
               <input
                 ref={inputRef}
@@ -612,16 +630,28 @@ export default function AIChatAssistant() {
                 maxLength={500}
                 disabled={loading}
                 aria-label="Ask Waddle a question"
-                className="flex-1 px-4 py-2 rounded-full bg-muted/60 text-foreground placeholder:text-muted-foreground text-sm focus:outline-none focus:ring-1 focus:ring-primary border border-border/50"
+                className="flex-1 min-w-0 px-4 py-2 rounded-full bg-muted/60 text-foreground placeholder:text-muted-foreground text-sm focus:outline-none focus:ring-1 focus:ring-primary border border-border/50"
               />
-              <button
-                type="submit"
-                disabled={!input.trim() || loading}
-                aria-label="Send message"
-                className="w-9 h-9 rounded-full bg-primary text-primary-foreground flex items-center justify-center disabled:opacity-40 hover:opacity-90 transition-opacity cursor-pointer shrink-0"
-              >
-                <Send className="w-4 h-4" />
-              </button>
+              {loading ? (
+                <button
+                  type="button"
+                  onClick={handleStop}
+                  aria-label="Stop generating"
+                  title="Stop generating"
+                  className="w-9 h-9 rounded-full bg-accent text-accent-foreground flex items-center justify-center hover:opacity-90 transition-opacity cursor-pointer shrink-0"
+                >
+                  <Square className="w-3.5 h-3.5 fill-current" />
+                </button>
+              ) : (
+                <button
+                  type="submit"
+                  disabled={!input.trim()}
+                  aria-label="Send message"
+                  className="w-9 h-9 rounded-full bg-primary text-primary-foreground flex items-center justify-center disabled:opacity-40 hover:opacity-90 transition-opacity cursor-pointer shrink-0"
+                >
+                  <Send className="w-4 h-4" />
+                </button>
+              )}
             </form>
           </motion.div>
         )}
