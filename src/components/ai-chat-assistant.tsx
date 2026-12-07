@@ -110,11 +110,10 @@ export default function AIChatAssistant() {
     setTimeout(() => openButtonRef.current?.focus(), 0);
   }, []);
 
-  // Escape closes, input autofocuses, background scroll locks while open
+  // Escape closes and input autofocuses while open
   useEffect(() => {
     if (!isOpen) return;
     inputRef.current?.focus();
-    document.body.style.overflow = "hidden";
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         e.preventDefault();
@@ -123,7 +122,6 @@ export default function AIChatAssistant() {
     };
     window.addEventListener("keydown", onKey);
     return () => {
-      document.body.style.overflow = "";
       window.removeEventListener("keydown", onKey);
     };
   }, [isOpen, handleClose]);
@@ -460,7 +458,7 @@ export default function AIChatAssistant() {
             </div>
 
             {/* Messages Area */}
-            <div className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden chat-scrollbar p-4 space-y-3.5 text-sm" aria-live="polite">
+            <div className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden overscroll-contain chat-scrollbar p-4 space-y-3.5 text-sm" aria-live="polite">
               {/* Compact Empty State (auto-hides after first message) */}
               {messages.length === 0 && (
                 <div className="p-3.5 mx-1 rounded-2xl bg-card/60 border border-border/80 text-center flex flex-col items-center shadow-sm">
