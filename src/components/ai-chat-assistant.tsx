@@ -365,7 +365,7 @@ export default function AIChatAssistant() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 20, scale: 0.95 }}
             transition={{ duration: 0.25, ease: [0.25, 0.46, 0.45, 0.94] as any }}
-            className="fixed inset-x-3 bottom-3 max-h-[80dvh] z-50 sm:inset-x-auto sm:right-6 sm:bottom-6 sm:w-[410px] sm:h-[min(580px,calc(100dvh-3rem))] sm:max-h-none bg-background border border-border rounded-3xl shadow-2xl flex flex-col overflow-hidden"
+            className="fixed inset-x-3 bottom-3 h-[460px] max-h-[65dvh] z-50 sm:inset-x-auto sm:right-6 sm:bottom-6 sm:w-[360px] bg-background border border-border rounded-3xl shadow-2xl flex flex-col overflow-hidden"
           >
             {/* Header with Interactive Mascot */}
             <div className="px-4 sm:px-5 py-3 border-b border-border bg-card/70 backdrop-blur-md flex items-center justify-between gap-3 shrink-0">
@@ -458,10 +458,10 @@ export default function AIChatAssistant() {
             </div>
 
             {/* Messages Area */}
-            <div className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden overscroll-contain chat-scrollbar p-4 space-y-3.5 text-sm" aria-live="polite">
+            <div className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden overscroll-contain chat-scrollbar p-3.5 flex flex-col gap-3 text-sm" aria-live="polite">
               {/* Compact Empty State (auto-hides after first message) */}
               {messages.length === 0 && (
-                <div className="p-3.5 mx-1 rounded-2xl bg-card/60 border border-border/80 text-center flex flex-col items-center shadow-sm">
+                <div className="my-auto p-4 mx-0.5 rounded-2xl bg-card/60 border border-border/80 text-center flex flex-col items-center shadow-sm">
                   <div
                     onClick={handleMascotClick}
                     className="cursor-pointer hover:scale-105 transition-transform"
@@ -473,13 +473,13 @@ export default function AIChatAssistant() {
                       base="/mascots/"
                       colors="#ffd23f,#ff8a00,#18181b"
                       mood="95"
-                      style={{ width: "72px", height: "72px", display: "inline-block" }}
+                      style={{ width: "68px", height: "68px", display: "inline-block" }}
                     />
                   </div>
                   <h4 className="text-xs font-bold text-foreground mt-1">
                     Meet Waddle!
                   </h4>
-                  <p className="text-[11px] text-muted-foreground max-w-[270px] mt-1 leading-relaxed">
+                  <p className="text-[11px] text-muted-foreground max-w-[260px] mt-1 leading-relaxed">
                     Quack! I&apos;m Waddle, Tajul&apos;s AI assistant. Ask me anything about his projects, skills, or experience.
                   </p>
                 </div>
@@ -592,7 +592,7 @@ export default function AIChatAssistant() {
 
             {/* Suggested Questions (auto-hide after first message) */}
             {messages.length === 0 && (
-              <div className="px-4 py-2.5 border-t border-border/50 bg-card/30 shrink-0">
+              <div className="px-3.5 py-2 border-t border-border/50 bg-card/30 shrink-0">
                 <p className="text-[11px] text-muted-foreground mb-1.5 font-medium flex items-center gap-1">
                   <span>💡</span> Ask Waddle:
                 </p>
