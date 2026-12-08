@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { createAnime, updateAnime, deleteAnime } from "./actions";
+import { ImageUpload } from "@/app/haunted/_components/image-upload";
 
 export interface Anime {
   id: string;
@@ -17,6 +18,7 @@ export function AnimeClient({ initialAnime }: { initialAnime: Anime[] }) {
   const [editingAnime, setEditingAnime] = useState<Anime | null>(null);
   const [isAdding, setIsAdding] = useState(false);
   const [isPending, setIsPending] = useState(false);
+  const [uploading, setUploading] = useState(false);
 
   const resetForm = () => {
     setEditingAnime(null);
@@ -113,14 +115,15 @@ export function AnimeClient({ initialAnime }: { initialAnime: Anime[] }) {
                   className="w-full px-3 py-2 border border-border bg-background focus:border-primary outline-none text-sm"
                 />
               </div>
-              <div>
-                <label className="block text-sm font-medium mb-1">Cover Image URL</label>
-                <input
+              <div className="md:col-span-full">
+                <ImageUpload
+                  key={editingAnime?.id || "new"}
                   name="coverUrl"
-                  type="url"
+                  folder="anime"
+                  label="Cover Image"
                   defaultValue={editingAnime?.coverUrl || ""}
-                  placeholder="https://..."
-                  className="w-full px-3 py-2 border border-border bg-background focus:border-primary outline-none text-sm"
+                  onUploadingChange={setUploading}
+                  previewClassName="w-16 h-24"
                 />
               </div>
               <div>
@@ -144,10 +147,10 @@ export function AnimeClient({ initialAnime }: { initialAnime: Anime[] }) {
               </button>
               <button
                 type="submit"
-                disabled={isPending}
+                disabled={isPending || uploading}
                 className="px-6 py-2 bg-primary text-primary-foreground font-medium hover:bg-primary/90 text-sm disabled:opacity-50"
               >
-                {isPending ? "Saving..." : editingAnime ? "Update Anime" : "Add Anime"}
+                {uploading ? "Uploading image..." : isPending ? "Saving..." : editingAnime ? "Update Anime" : "Add Anime"}
               </button>
             </div>
           </form>

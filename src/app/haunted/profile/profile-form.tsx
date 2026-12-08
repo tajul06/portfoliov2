@@ -22,6 +22,7 @@ interface Profile {
 
 export function ProfileForm({ profile }: { profile: Profile | null }) {
   const [photoUrl, setPhotoUrl] = useState<string>(profile?.photoUrl || "");
+  const [uploadingPhoto, setUploadingPhoto] = useState(false);
   const [saving, setSaving] = useState(false);
   const [statusMessage, setStatusMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
 
@@ -70,8 +71,9 @@ export function ProfileForm({ profile }: { profile: Profile | null }) {
           currentPhotoUrl={photoUrl || null}
           onUploadComplete={(url) => {
             setPhotoUrl(url);
-            setStatusMessage({ type: "success", text: url ? "Photo uploaded! Click Save Profile to apply." : "Photo removed." });
+            setStatusMessage({ type: "success", text: url ? "Photo updated! Click Save Profile to apply." : "Photo removed." });
           }}
+          onUploadingChange={setUploadingPhoto}
         />
       </div>
 
@@ -197,10 +199,10 @@ export function ProfileForm({ profile }: { profile: Profile | null }) {
           <div className="flex justify-end pt-4 border-t border-border">
             <button
               type="submit"
-              disabled={saving}
+              disabled={saving || uploadingPhoto}
               className="px-6 py-2.5 bg-primary text-primary-foreground font-medium hover:bg-primary/90 text-sm disabled:opacity-50"
             >
-              {saving ? "Saving..." : "Save Profile"}
+              {uploadingPhoto ? "Uploading photo..." : saving ? "Saving..." : "Save Profile"}
             </button>
           </div>
         </form>

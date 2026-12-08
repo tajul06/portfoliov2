@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { createProject, updateProject, deleteProject } from "./actions";
 import { VideoPlayer } from "@/components/video-player";
+import { ImageUpload } from "@/app/haunted/_components/image-upload";
 
 interface Project {
   id: string;
@@ -24,6 +25,7 @@ export function ProjectManager({ initialProjects }: { initialProjects: Project[]
   const [previewVideoUrl, setPreviewVideoUrl] = useState<string>("");
   const [previewImageUrl, setPreviewImageUrl] = useState<string>("");
   const [isPending, setIsPending] = useState(false);
+  const [uploading, setUploading] = useState(false);
 
   const resetForm = () => {
     setEditingProject(null);
@@ -164,28 +166,16 @@ export function ProjectManager({ initialProjects }: { initialProjects: Project[]
             </div>
 
             <div className="grid gap-4 md:grid-cols-3">
-              <div>
-                <div className="flex items-center justify-between mb-1">
-                  <label className="block text-sm font-medium">
-                    Demo Picture / Image URL
-                  </label>
-                  {previewImageUrl && (
-                    <button
-                      type="button"
-                      onClick={() => setPreviewImageUrl("")}
-                      className="text-xs text-red-500 hover:text-red-700 font-mono hover:underline"
-                    >
-                      ✕ Remove Image
-                    </button>
-                  )}
-                </div>
-                <input
+              <div className="md:col-span-full">
+                <ImageUpload
+                  key={editingProject?.id || "new"}
                   name="imageUrl"
-                  type="url"
+                  folder="projects"
+                  label="Demo Picture / Image"
                   value={previewImageUrl}
-                  onChange={(e) => setPreviewImageUrl(e.target.value)}
-                  placeholder="https://... or /assets/..."
-                  className="w-full px-3 py-2 border border-border bg-background focus:border-primary outline-none"
+                  onChange={setPreviewImageUrl}
+                  onUploadingChange={setUploading}
+                  previewClassName="w-32 h-20"
                 />
               </div>
 
@@ -226,35 +216,8 @@ export function ProjectManager({ initialProjects }: { initialProjects: Project[]
             </div>
 
             {/* Media Previews */}
-            <div className="grid gap-4 md:grid-cols-2">
-              {Boolean(previewImageUrl) && (
-                <div className="border border-border p-3 bg-muted/30">
-                  <div className="flex items-center justify-between mb-2">
-                    <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                      Image Preview:
-                    </p>
-                    <button
-                      type="button"
-                      onClick={() => setPreviewImageUrl("")}
-                      className="text-xs text-red-500 hover:text-red-700 font-mono hover:underline"
-                    >
-                      ✕ Remove
-                    </button>
-                  </div>
-                  <div className="max-w-md aspect-video overflow-hidden border border-border bg-background">
-                    <img
-                      src={previewImageUrl}
-                      alt="Demo Preview"
-                      className="w-full h-full object-cover"
-                      onError={(e) => {
-                        (e.target as HTMLElement).style.display = "none";
-                      }}
-                    />
-                  </div>
-                </div>
-              )}
-
-              {Boolean(previewVideoUrl) && (
+            {Boolean(previewVideoUrl) && (
+              <div className="grid gap-4 md:grid-cols-2">
                 <div className="border border-border p-3 bg-muted/30">
                   <div className="flex items-center justify-between mb-2">
                     <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
@@ -272,8 +235,8 @@ export function ProjectManager({ initialProjects }: { initialProjects: Project[]
                     <VideoPlayer url={previewVideoUrl} />
                   </div>
                 </div>
-              )}
-            </div>
+              </div>
+            )}
 
             <div className="flex items-center gap-2 pt-2">
               <input
@@ -291,10 +254,10 @@ export function ProjectManager({ initialProjects }: { initialProjects: Project[]
             <div className="flex gap-3 pt-4 border-t border-border">
               <button
                 type="submit"
-                disabled={isPending}
+                disabled={isPending || uploading}
                 className="px-6 py-2.5 bg-primary text-primary-foreground font-medium hover:bg-primary/90 text-sm disabled:opacity-50"
               >
-                {isPending ? "Saving..." : editingProject ? "Update Project" : "Create Project"}
+                {uploading ? "Uploading image..." : isPending ? "Saving..." : editingProject ? "Update Project" : "Create Project"}
               </button>
               <button
                 type="button"

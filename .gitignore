@@ -119,3 +119,4 @@ Md Tajul Islam _ Portfolio.html
 New folder/
 *.tmp
 *.temp
+prisma/seed.ts

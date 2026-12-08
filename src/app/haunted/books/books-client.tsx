@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import { useSearchParams } from "next/navigation";
 import { createBook, updateBook, deleteBook } from "./actions";
+import { ImageUpload } from "@/app/haunted/_components/image-upload";
 
 export interface Book {
   id: string;
@@ -19,6 +20,7 @@ export function BooksClient({ initialBooks }: { initialBooks: Book[] }) {
   const [editingBook, setEditingBook] = useState<Book | null>(null);
   const [isAdding, setIsAdding] = useState(false);
   const [isPending, setIsPending] = useState(false);
+  const [uploading, setUploading] = useState(false);
   const searchParams = useSearchParams();
 
   useEffect(() => {
@@ -139,14 +141,15 @@ export function BooksClient({ initialBooks }: { initialBooks: Book[] }) {
                   className="w-full px-3 py-2 border border-border bg-background focus:border-primary outline-none"
                 />
               </div>
-              <div>
-                <label className="block text-sm font-medium mb-1">Cover Image URL (optional)</label>
-                <input
+              <div className="md:col-span-full">
+                <ImageUpload
+                  key={editingBook?.id || "new"}
                   name="coverUrl"
-                  type="url"
+                  folder="books"
+                  label="Cover Image (optional)"
                   defaultValue={editingBook?.coverUrl || ""}
-                  placeholder="https://..."
-                  className="w-full px-3 py-2 border border-border bg-background focus:border-primary outline-none"
+                  onUploadingChange={setUploading}
+                  previewClassName="w-16 h-24"
                 />
               </div>
               <div>
@@ -170,10 +173,10 @@ export function BooksClient({ initialBooks }: { initialBooks: Book[] }) {
               </button>
               <button
                 type="submit"
-                disabled={isPending}
+                disabled={isPending || uploading}
                 className="px-6 py-2 bg-primary text-primary-foreground font-medium hover:bg-primary/90 text-sm disabled:opacity-50"
               >
-                {isPending ? "Saving..." : editingBook ? "Update Book" : "Add Book"}
+                {uploading ? "Uploading image..." : isPending ? "Saving..." : editingBook ? "Update Book" : "Add Book"}
               </button>
             </div>
           </form>
